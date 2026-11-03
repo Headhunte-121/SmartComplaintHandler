@@ -1,287 +1,447 @@
 # Smart Complaint Handler (`SmartComplaintHandler`)
 
-> Automated grievance intake, deterministic department routing, workload-balanced squad dispatch, and SLA lifecycle management for institutional campus facilities.
+> Production-grade, closed-loop campus facility grievance automation platform featuring AI-assisted natural language triage, CSPRNG collision-resistant tracking, dynamic SLA countdown matrices, workload-balanced squad dispatch, an interactive 3D Campus Digital Twin, and granular Role-Based Access Control (RBAC) for the International Institute of Information Technology, Naya Raipur (IIIT-NR).
 
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688.svg)](https://fastapi.tiangolo.com/)
-[![SQLite WAL](https://img.shields.io/badge/SQLite-WAL%20Mode-003B57.svg)](https://www.sqlite.org/)
-[![React 18](https://img.shields.io/badge/React-18.2-61DAFB.svg)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-5.1-646CFF.svg)](https://vitejs.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC.svg)](https://tailwindcss.com/)
-[![Engineering Guides](https://img.shields.io/badge/Developer%20Guides-34%20Manuals-success.svg)](docs/developer_guide/README.md)
-[![Verification Suite](https://img.shields.io/badge/Quality%20Gate-100%25%20Passing-brightgreen.svg)](backend/tests/test_closed_loop.py)
+---
+
+[![Production Status](https://img.shields.io/badge/Production-Live%20on%20Vercel-success.svg)](https://smart-complaint-handler-forntend-theta.vercel.app)
+[![Python Version](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
+[![FastAPI Framework](https://img.shields.io/badge/FastAPI-0.109%2B-009688.svg)](https://fastapi.tiangolo.com/)
+[![Database](https://img.shields.io/badge/Database-Supabase%20PostgreSQL%2015%2B-3ECF8E.svg)](https://supabase.com/)
+[![Connection Pooling](https://img.shields.io/badge/Pooler-Supavisor%20Port%206543-orange.svg)](https://supabase.com/)
+[![React Version](https://img.shields.io/badge/Frontend-React%2018.2%20%7C%20Vite%205.1-61DAFB.svg)](https://react.dev/)
+[![Design System](https://img.shields.io/badge/Design%20System-Obsidian%20Dark%20Glass-090D14.svg)](https://tailwindcss.com/)
+[![Authentication](https://img.shields.io/badge/Security-JWT%20HS256%20%2B%20Bcrypt-red.svg)](https://pyjwt.readthedocs.io/)
+[![Google SSO](https://img.shields.io/badge/Google%20Workspace-OIDC%20%40iiitnr.edu.in-4285F4.svg)](https://developers.google.com/identity)
+
+---
+
+## Live Deployments & Endpoints
+
+| Resource | Environment | URL | Description |
+| :--- | :--- | :--- | :--- |
+| **Web Application** | Production | [smart-complaint-handler-forntend-theta.vercel.app](https://smart-complaint-handler-forntend-theta.vercel.app) | Single-page application hosted on Vercel Global Edge CDN |
+| **Backend REST API** | Production | [smart-complaint-handler-backend.vercel.app](https://smart-complaint-handler-backend.vercel.app) | FastAPI ASGI serverless runtime hosted on Vercel (`bom1` region) |
+| **Interactive API Docs** | Production | [smart-complaint-handler-backend.vercel.app/docs](https://smart-complaint-handler-backend.vercel.app/docs) | Swagger UI with OpenAPI 3.0 schema and live request sandbox |
+| **Health & DB Probe** | Production | [smart-complaint-handler-backend.vercel.app/health](https://smart-complaint-handler-backend.vercel.app/health) | Live latency, uptime verification, and Supabase PostgreSQL ping |
 
 ---
 
 ## Table of Contents
 
-- [Overview](#overview)
-- [Architecture & Workflow](#architecture--workflow)
-- [Quick Start](#quick-start)
-- [Installation & Local Setup](#installation--local-setup)
-- [Git & Development Workflow](#git--development-workflow)
-  - [Branch Strategy](#branch-strategy)
-  - [Pulling Upstream Updates](#pulling-upstream-updates)
-  - [Saving & Pushing Changes](#saving--pushing-changes)
-  - [Resolving Merge Conflicts](#resolving-merge-conflicts)
-- [Modules & Subsystems (M1–M5)](#modules--subsystems-m1m5)
-- [Developer Guide Curriculum (34 Manuals)](#developer-guide-curriculum-34-manuals)
+- [Executive Summary](#executive-summary)
+- [System Architecture & Cloud Topology](#system-architecture--cloud-topology)
+- [Core Platform Capabilities](#core-platform-capabilities)
+  - [1. Closed-Loop Lifecycle State Machine](#1-closed-loop-lifecycle-state-machine)
+  - [2. AI Natural Language Triage & Hazard Scoring](#2-ai-natural-language-triage--hazard-scoring)
+  - [3. Workload-Balanced Squad Dispatching](#3-workload-balanced-squad-dispatching)
+  - [4. Dynamic SLA Countdown Timers & Breach Engine](#4-dynamic-sla-countdown-timers--breach-engine)
+  - [5. 3D Campus Digital Twin & Facility GIS Locator](#5-3d-campus-digital-twin--facility-gis-locator)
+  - [6. Institutional RBAC & Multi-Role Command Portals](#6-institutional-rbac--multi-role-command-portals)
+  - [7. Immutable Audit Trail & Closure Proof Documentation](#7-immutable-audit-trail--closure-proof-documentation)
+- [Application Routes & Role Clearances](#application-routes--role-clearances)
+- [Default Demonstration Credentials](#default-demonstration-credentials)
+- [Local Installation & Development Setup](#local-installation--development-setup)
+- [Environment Configuration](#environment-configuration)
+- [API Reference](#api-reference)
 - [Testing & Quality Verification](#testing--quality-verification)
-- [Documentation Index](#documentation-index)
+- [Engineering Documentation Suite](#engineering-documentation-suite)
 
 ---
 
-## Overview
+## Executive Summary
 
-`SmartComplaintHandler` provides closed-loop automation for facility complaint resolution. It replaces manual, error-prone email chains and paper slips with deterministic software pipelines:
+Traditional institutional facility management across university campuses relies on informal communication channels: chaotic WhatsApp groups, untracked emails, and physical paper slips. This produces lost complaints, zero SLA accountability, unmonitored life-safety hazards, and unbalanced staff workloads.
 
-* **Collision-Resistant Tracking Codes:** Generates unique tracking IDs (`TICK-XXXX`) using CSPRNG operating system entropy, excluding visually ambiguous characters (`0`, `1`, `O`, `I`).
-* **Deterministic Keyword Routing:** Scans complaint narratives against domain dictionaries to route grievances to the responsible campus department (Electrical, Plumbing, IT, Sanitation, Civil, or General Administration).
-* **Urgency & Hazard Classification:** Scores complaint urgency (`CRITICAL`, `HIGH`, `MEDIUM`, `LOW`) with immediate short-circuit escalation for life-safety hazards (e.g., exposed high-voltage wiring, flooding near electrical panels).
-* **Workload-Balanced Squad Dispatch:** Evaluates real-time active queues across maintenance teams to assign incoming tickets to the least-loaded qualified squad.
-* **SLA Countdown & Escalation:** Calculates priority-based resolution deadlines (4h, 12h, 24h, 72h), tracks countdown timers, and flags overdue tickets for administrative intervention.
-* **Dual-Sided Resolution Tracking:** Enforces a finite-state lifecycle machine (`SUBMITTED` $\to$ `IN_PROGRESS` $\to$ `RESOLVED`), requiring verified staff repair documentation before closure.
+**SmartComplaintHandler** is an enterprise-grade facility operations and complaint automation platform engineered specifically for **IIIT Naya Raipur**. It replaces fragmented workflows with a deterministic, auditable software pipeline:
+
+1. **Deterministic Intake**: Students log grievances with precise building, floor, wing, and room anchors across 17 campus facilities.
+2. **AI Classification**: Natural language tokenization categorizes the problem into the correct trade domain (Electrical, Plumbing, IT, Sanitation, Carpentry, Civil) and stamps an authoritative urgency rating (`CRITICAL`, `HIGH`, `MEDIUM`, `LOW`).
+3. **Automated Least-Loaded Dispatch**: Allocates jobs to the maintenance squad with the lowest active backlog.
+4. **SLA Countdown Engine**: Binds time-to-resolve countdown timers (2h, 8h, 24h, 72h) with color-shifting visual indicators and supervisory breach alerts.
+5. **Audited Field Resolution**: Field technicians document replaced spare parts and repair verification before tickets can be closed.
+6. **Student Verification Loop**: Authenticated residents submit 1-to-5 star quality reviews and feedback upon resolution.
 
 ---
 
-## Architecture & Workflow
+## System Architecture & Cloud Topology
 
-The platform links the React 18 client, FastAPI REST controllers, and SQLite storage engine across 5 operational phases:
+The system operates across a decoupled, serverless edge architecture deployed in the **AWS Mumbai (`ap-south-1` / `bom1`)** geographic zone to achieve sub-100ms response times across India.
 
 ```mermaid
-graph TD
-    A[Grievance Intake Form] --> B[CSPRNG Code Generator: TICK-XXXX]
-    B --> C[Keyword Router: Department Assignment]
-    C --> D[Priority Engine: Hazard Scoring & Urgency Tiers]
-    D --> E[Workload Dispatcher: Least-Loaded Squad Assignment]
-    E --> F[SLA Engine: Countdown Timers 4h / 12h / 24h / 72h]
-    F --> G[Staff Admin Workstation: Status Updates & Reassignment]
-    G --> H[Resolution Form: Mandatory Repair Documentation]
-    H --> I[Ticket State Machine: Marked RESOLVED]
+flowchart TD
+    subgraph ClientDevices["1. Client Layer (Multi-Device Presentation)"]
+        Resident["Student Resident Portal<br/><code>/student</code> & <code>/submit</code>"]
+        Technician["Field Technician Terminal<br/><code>/technician</code>"]
+        Operator["Operations Command Desk<br/><code>/operations</code> & <code>/squads</code>"]
+        Executive["Directorate Command Center<br/><code>/superadmin</code> & <code>/map</code>"]
+    end
+
+    subgraph EdgeCDN["2. Presentation Hosting (Vercel Global Edge Network)"]
+        SPA["Vite React 18 SPA Bundle<br/>Obsidian Dark Glass Design System<br/>Edge Compression & Asset Caching"]
+        RouteGuards["Client-Side RBAC Guards<br/>(React Router v6)"]
+    end
+
+    subgraph ServerlessBackend["3. Application Tier (Vercel Serverless Functions)"]
+        FastAPIApp["FastAPI ASGI App (<code>@vercel/python</code>)<br/>Region: bom1 (Mumbai)<br/>Route: /api/v1/*"]
+        AuthSecurity["JWT HS256 Token Rotation<br/>Bcrypt Hashing & OIDC Verification"]
+        AITriage["NLP Category Classifier &<br/>Hazard Scoring Automaton"]
+        SLAMonitor["SLA Deadline Calculator &<br/>Breach Detection Service"]
+    end
+
+    subgraph CloudData["4. Persistence Tier (Supabase Cloud PostgreSQL)"]
+        Pooler["Supavisor Transaction Connection Pooler<br/>Port: 6543 (SSL Required)"]
+        PostgresTables["Relational PostgreSQL 15+ Schema<br/><code>users</code>, <code>tickets</code>, <code>maintenance_teams</code>, <code>departments</code><br/>Immutable Audit Records & Closure Proofs"]
+    end
+
+    Resident -->|HTTPS| SPA
+    Technician -->|HTTPS| SPA
+    Operator -->|HTTPS| SPA
+    Executive -->|HTTPS| SPA
+
+    SPA --> RouteGuards
+    RouteGuards -->|REST API Calls (Axios with Bearer Token)| FastAPIApp
+
+    FastAPIApp --> AuthSecurity
+    FastAPIApp --> AITriage
+    FastAPIApp --> SLAMonitor
+
+    FastAPIApp -->|SQLAlchemy 2.0 ORM Queries| Pooler
+    Pooler --> PostgresTables
 ```
 
 ---
 
-## Quick Start
+## Core Platform Capabilities
 
-### Windows (Automated Launcher)
-Launch both backend and frontend services using the project scripts:
-* **Start:** Run `run_all.bat` (or `start_dev.bat`). Automatically initializes environments, installs missing packages, and opens both browser interfaces.
-* **Stop:** Run `stop_all.bat`. Cleanly terminates background processes on ports `8000` and `5173`.
+### 1. Closed-Loop Lifecycle State Machine
+Tickets navigate an enforced finite-state machine. Arbitrary status modifications are rejected at the database and API levels:
 
-### Manual Service Execution
-If running services individually across terminals:
-
-```bash
-# Terminal 1 — Backend API (FastAPI)
-cd backend
-.\venv\Scripts\activate   # macOS/Linux: source venv/bin/activate
-uvicorn app.main:app --reload --port 8000
-
-# Terminal 2 — Frontend UI (Vite)
-cd frontend
-npm run dev
+```
+[SUBMITTED] ──(AI Triage / Dispatch)──> [ASSIGNED]
+     │                                      │
+     │                               (Technician Dispatched)
+     │                                      ▼
+     └───────────────────────────────> [IN_PROGRESS]
+                                            │
+                    ┌───────────────────────┴───────────────────────┐
+                    ▼                                               ▼
+               [ON_HOLD]                                       [ESCALATED]
+         (Awaiting Spare Parts)                           (Supervisory Review)
+                    │                                               │
+                    └───────────────────────┬───────────────────────┘
+                                            ▼
+                                     [IN_PROGRESS]
+                                            │
+                                  (Verified Resolution)
+                                            ▼
+                                       [RESOLVED]
+                                            │
+                                  (Student Satisfaction)
+                                            ▼
+                                        [CLOSED]
 ```
 
-### Access URLs
-| Service | URL | Description |
+* **`SUBMITTED`**: Ticket created with unique CSPRNG tracking code (`TICK-XXXX`).
+* **`ASSIGNED`**: Routed to responsible campus squad; counted in technician active queue.
+* **`IN_PROGRESS`**: Technician arrived on-site; diagnostic triage commenced.
+* **`ON_HOLD`**: Paused with justification (e.g., awaiting specialized inventory from central store); protects technician metrics.
+* **`ESCALATED`**: Flagged for supervisory intervention (e.g., cross-trade dependency, high-voltage risk).
+* **`RESOLVED`**: Technical repair completed; mandatory closure notes and replaced spare parts recorded.
+* **`CLOSED`**: Confirmed by student satisfaction rating (1-5 stars).
+
+---
+
+### 2. AI Natural Language Triage & Hazard Scoring
+Incoming grievance descriptions are evaluated in real time:
+* **Trade Domain Classification**: Maps natural language problem narratives to the appropriate maintenance department:
+  * Electrical: Lighting, air conditioners, circuit breakers, power surges, phase loss.
+  * Plumbing: Water leaks, pipe bursts, cooler breakdowns, low pressure, drainage clogs.
+  * Sanitation: Restroom hygiene, trash accumulation, pest control, chemical spills.
+  * Carpentry: Door handles, broken hinges, shattered window panes, damaged furniture.
+  * IT Support: Ethernet sockets, Wi-Fi access points, optical fiber cuts, lab terminals.
+  * General Administration: Structural damage, signage, elevator maintenance.
+* **Life-Safety Hazard Detection**: Scans for high-consequence keywords (`"fire"`, `"sparking"`, `"gas leak"`, `"flooding near panel"`, `"electrocution"`) to immediately promote urgency to `CRITICAL`.
+* **Semantic Deduplication**: Evaluates existing open tickets within the same building and floor to prevent redundant work orders during campus-wide incidents.
+
+---
+
+### 3. Workload-Balanced Squad Dispatching
+The system dynamically allocates tasks across **8 specialized campus squads**:
+
+| Squad ID | Squad Name | Department | Primary Jurisdiction |
+| :---: | :--- | :--- | :--- |
+| `1` | Substation High-Voltage Team | Electrical | Transformers, 11kV lines, central substation, academic power grids |
+| `6` | Hostel Electrical Squad 1 | Electrical | Student hostels, room wiring, switchgear, air conditioners |
+| `2` | Water Supply Emergency Team | Plumbing | Borewells, water treatment plants, main supply lines, campus labs |
+| `7` | Hostel Plumbing Squad 2 | Plumbing | Hostel washrooms, water coolers, overhead tanks, drainage |
+| `3` | Sanitation Rapid Response | Sanitation | Academic blocks, dining halls, public areas, waste segregation |
+| `4` | Structural Fixtures Crew | Carpentry | Doors, windows, auditorium furniture, laboratory fittings |
+| `5` | Network & Wi-Fi Squad | IT Support | Enterprise access points, server rooms, smart classrooms, hostel Wi-Fi |
+| `8` | General Facilities & Civil Squad | General Administration | Campus civil maintenance, roads, sports complex, guest house |
+
+Incoming tickets are dispatched using a **least-loaded algorithm** ($\min(\text{active\_work\_orders})$) filtered by trade qualification, preventing squad burnout and dispatch bottlenecks.
+
+---
+
+### 4. Dynamic SLA Countdown Timers & Breach Engine
+Every ticket is bound to a strict institutional Service Level Agreement (SLA):
+
+| Urgency Tier | SLA Duration | Criteria | UI Indicator |
+| :---: | :---: | :--- | :--- |
+| **CRITICAL** | **2 Hours** | Active safety hazard, total electrical blackout, severe water main burst | Flashing Red Badge |
+| **HIGH** | **8 Hours** | Classroom or lab disruption, single-room circuit failure, cooler leak | Amber Badge |
+| **MEDIUM** | **24 Hours** | Routine residential maintenance, door latch repair, faucet drip | Blue Badge |
+| **LOW** | **72 Hours** | Cosmetic defects, minor furniture adjustments, non-blocking requests | Slate Badge |
+
+* **Live Countdown Timers**: Renders remaining hours, minutes, and seconds dynamically in the browser.
+* **Color Shifting**: Green ($>50\%$ remaining) $\to$ Amber ($<25\%$ remaining) $\to$ Red (Breached).
+* **Automated Breach Auditing**: When `now() > sla_deadline` without a `RESOLVED` status, tickets are flagged as `OVERDUE` and highlighted on the Directorate executive radar.
+
+---
+
+### 5. 3D Campus Digital Twin & Facility GIS Locator
+Built with a dark obsidian architectural GIS aesthetic (`#090d14` viewport):
+* **17 Interactive Campus Structures**: Georeferenced coordinates for Academic Block, Ramanujan Hostel (Boys Hostel 1), Bhabha Hostel (Boys Hostel 2), Bose Hostel, Dining Hall, Sports Complex, Substation, Central Library, Shopping Complex, Amphitheater, and Laboratories.
+* **Sub-Location Room Inspector**: Allows users to select floors, wings, and room numbers directly on the digital twin canvas.
+* **Direct Fault Pinning**: Selecting any building node opens the grievance intake form pre-filled with the exact facility metadata.
+* **Campus Status Radar**: Executive overlay displaying active incident density across buildings.
+
+---
+
+### 6. Institutional RBAC & Multi-Role Command Portals
+Access control is enforced at both client route guards and backend API endpoints:
+
+1. **Student Resident Portal (`/student`)**:
+   - Submits grievances with mandatory residence binding (`Hostel Name` + `Room Number`).
+   - Views personal submitted grievance history and live status progression.
+   - Interactive 5-star service satisfaction rating and review gateway upon resolution.
+2. **Field Technician Workstation (`/technician`)**:
+   - Filtered exclusively to the technician's assigned squad.
+   - Multi-squad switcher for cross-trade supervisors.
+   - One-click actions: **Start Work** (`IN_PROGRESS`), **Hold for Parts** (`ON_HOLD`), **Resume Work**, **Escalate to Directorate** (`ESCALATED`), and **Verify Closure** (`RESOLVED`).
+3. **Facility Operations Desk (`/operations`)**:
+   - Workload balancer viewing live ticket queues across all 8 squads.
+   - Squad reassignment dialog with mandatory justification logs.
+   - Real-time SLA breach monitoring table.
+4. **Directorate Executive Command Center (`/superadmin`)**:
+   - High-level KPIs: Campus Resolution Rate, Active Emergencies, Open Incidents, Squads Online.
+   - 7-Day daily intake volume and 24-hour surge distribution telemetry.
+   - Administrative Urgency & SLA Override dialog.
+   - Staff Directory & RBAC Manager (`/superadmin/staff`) with live squad reassignment and cryptographic password resetting.
+
+---
+
+### 7. Immutable Audit Trail & Closure Proof Documentation
+All ticket actions are appended to an immutable, human-readable timeline displayed across `/track`, `/student`, `/technician`, and `/superadmin`:
+
+```text
+[TRANSITION: 2026-10-30T10:00:00Z | SUBMITTED -> ASSIGNED | Actor: AI Triage Engine | Notes: Classified as Electrical issue. Assigned to Hostel Electrical Squad 1.]
+[PRIORITY_OVERRIDE: 2026-10-30T10:15:00Z | Actor: SuperAdmin | MEDIUM -> HIGH | Reason: Burning smell reported - safety hazard.]
+[TRANSITION: 2026-10-30T10:30:00Z | ASSIGNED -> IN_PROGRESS | Actor: Ramesh Kumar | Notes: Technician arrived on-site. Started electrical inspection.]
+[CLOSURE REPORT: 2026-10-30T12:00:00Z | Technician: Ramesh Kumar | SLA Met: True]
+Work Summary: Replaced burnt 32A MCB breaker and faulty capacitor. Tested AC cooling under load.
+Parts Replaced: 32A MCB, 45uF Capacitor
+[STUDENT FEEDBACK: 2026-10-30T12:30:00Z | Student: Nikhil Gavel | Rating: 5 | Comments: Fast repair! AC is cooling well now and the breaker stopped tripping.]
+```
+
+Each block parses automatically into specialized visual cards featuring custom icons, trade badges, timestamps, and technician signatures.
+
+---
+
+## Application Routes & Role Clearances
+
+| Path | Access Level | Description |
 | :--- | :--- | :--- |
-| **Web Client** | [http://localhost:5173](http://localhost:5173) | Single-page application (reverse-proxies `/api` to `:8000`) |
-| **API Documentation** | [http://localhost:8000/docs](http://localhost:8000/docs) | Interactive Swagger UI with OpenAPI 3.0 schema |
-| **Health Probe** | [http://localhost:8000/health](http://localhost:8000/health) | System health check and database ping endpoint |
+| `/login` | Public | Institutional authentication, Google Workspace OIDC SSO, and password reset |
+| `/register` | Public | Account creation for institutional `@iiitnr.edu.in` holders |
+| `/residence-info` | Student | Mandatory hostel house and room number onboarding for resident students |
+| `/` | Authenticated | Dynamic role router (directs user to their role-specific dashboard) |
+| `/student` | Student, Admin, SuperAdmin | Resident grievance roster, recent tickets, and feedback submission |
+| `/submit` | Student, Admin, SuperAdmin | AI-powered complaint intake form with campus structure selector |
+| `/track` | Public | Universal tracking desk with live SLA countdown clock and audit log |
+| `/technician` | Technician Only | Field technician terminal with multi-squad switcher and closure proof tools |
+| `/operations` | Admin, SuperAdmin | Operations desk, maintenance squad workload balancer, and breach monitor |
+| `/squads` | Admin, SuperAdmin | Dedicated squad capacity overview and ticket transfer dialog |
+| `/superadmin` | SuperAdmin Only | Directorate command center with macro KPI telemetry and urgency overrides |
+| `/superadmin/staff` | SuperAdmin Only | Staff & user RBAC directory, squad assignments, and password administration |
+| `/map` | Authenticated | 3D Campus Digital Twin GIS locator with building defect overlays |
 
 ---
 
-## Installation & Local Setup
+## Default Demonstration Credentials
 
-### Prerequisites
-* **Python:** 3.10 or higher
-* **Node.js:** 18.0 or higher (with npm)
-* **Git:** 2.30 or higher
+For evaluation and demonstration, the database is pre-seeded with verified test accounts across all 4 operational tiers:
 
-### Step 1: Clone the Repository
-Clone the codebase into your local workspace and navigate into the root directory:
+| Persona | Email | Password | Role | Assigned Workspace |
+| :--- | :--- | :--- | :--- | :--- |
+| **Directorate (SuperAdmin)** | `superadmin@iiitnr.edu.in` | `REDACTED_PASSWORD` | `SUPER_ADMIN` | `/superadmin` & `/superadmin/staff` |
+| **Facility Operations Admin** | `admin@iiitnr.edu.in` | `REDACTED_PASSWORD` | `ADMIN` | `/operations` & `/squads` |
+| **Electrical Technician** | `tech@iiitnr.edu.in` | `REDACTED_PASSWORD` | `TECHNICIAN` | `/technician` (Hostel Electrical Squad 1) |
+| **Plumbing Technician** | `plumber@iiitnr.edu.in` | `password` | `TECHNICIAN` | `/technician` (Hostel Plumbing Squad 2) |
+| **Active Resident Student** | `student26100@iiitnr.edu.in` | *(Password login)* | `STUDENT` | `/student` (Raman House, Room 331) |
+| **New Student (Onboarding)** | `teststudent26100@iiitnr.edu.in`| *(Password login)* | `STUDENT` | `/residence-info` (Triggers onboarding) |
+
+### Golden Demo Ticket (`TICK-DEMO`)
+A complete lifecycle ticket has been pre-staged in the database to showcase all features:
+- **Code**: `TICK-DEMO`
+- **Searchable at**: `/track?code=TICK-DEMO`
+- **Features Demonstrated**: AI triage dispatch, SuperAdmin urgency override, technician arrival, closure report with replaced spare parts (`32A MCB`, `45uF Capacitor`), on-time SLA verification, and a 5-star student review.
+
+---
+
+## Local Installation & Development Setup
+
+### System Prerequisites
+- **Python**: Version `3.10` or higher
+- **Node.js**: Version `18.0` or higher (with `npm`)
+- **Git**: Version `2.30` or higher
+
+### Step 1: Clone Repository
 ```bash
 git clone https://github.com/Headhunte-121/SmartComplaintHandler.git
 cd SmartComplaintHandler
 ```
 
-### Step 2: Checkout the Development Branch
-All active development, feature implementations, and team contributions take place on the `develop` branch:
-```bash
-git checkout develop
+### Step 2: Automated Launch (Windows)
+Run the automated batch script to install dependencies, run migrations, and launch both servers simultaneously:
+```cmd
+run_all.bat
+```
+To terminate all background processes cleanly:
+```cmd
+stop_all.bat
 ```
 
-### Step 3: Backend Setup
-Create an isolated Python virtual environment and install project dependencies:
+### Step 3: Manual Execution (Cross-Platform)
+
+#### Terminal 1 — Backend API (FastAPI)
 ```bash
 cd backend
 python -m venv venv
 
 # Windows (PowerShell):
 .\venv\Scripts\Activate.ps1
-# Windows (CMD):
-.\venv\Scripts\activate.bat
 # macOS / Linux:
 source venv/bin/activate
 
 pip install -r requirements.txt
-cd ..
+uvicorn app.main:app --reload --port 8000
 ```
 
-### Step 4: Frontend Setup
-Install frontend npm packages:
+#### Terminal 2 — Frontend UI (Vite + React)
 ```bash
 cd frontend
 npm install
-cd ..
+npm run dev
 ```
 
-### Step 5: Verify Environment
-Start the development servers via `run_all.bat` or the CLI commands above, and verify that both [http://localhost:5173](http://localhost:5173) and [http://localhost:8000/docs](http://localhost:8000/docs) load without errors.
+### Step 4: Verify Local Services
+- Frontend Client: [http://localhost:5173](http://localhost:5173)
+- API Swagger UI: [http://localhost:8000/docs](http://localhost:8000/docs)
+- Health Probe: [http://localhost:8000/health](http://localhost:8000/health)
 
 ---
 
-## Git & Development Workflow
+## Environment Configuration
 
-### Branch Strategy
-* **`main`:** Production-ready release branch. Only merged via tested pull requests.
-* **`develop`:** Primary integration branch. All daily development, module implementation, and team contributions target this branch.
+Create `.env` files in both the `backend/` and `frontend/` directories:
 
----
+### Backend (`backend/.env`)
+```ini
+PROJECT_NAME="Smart Complaint Handler"
+API_V1_STR="/api/v1"
+ENVIRONMENT="production"
+DEBUG=False
 
-### Pulling Upstream Updates
-Before starting any coding session, always pull the latest commits from the remote repository to ensure your local branch is synchronized:
+# Live Supabase Cloud PostgreSQL with Supavisor Connection Pooler
+DATABASE_URL="postgresql://postgres.your-project-ref:REDACTED_DB_PASSWORD@aws-0-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require"
 
-```bash
-git checkout develop
-git pull origin develop
+# JWT Cryptographic Signature Secret
+JWT_SECRET_KEY="REDACTED_SECRET_KEY"
+JWT_ALGORITHM="HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES=1440
+
+# Groq Cloud AI Integration (Fallback to native heuristic classifier if omitted)
+GROQ_API_KEY="your-groq-api-key"
+DEFAULT_AI_PROVIDER="groq"
+GROQ_MODEL="allam-2-7b"
 ```
 
-If you have local modifications you want to temporarily preserve before pulling:
-```bash
-git stash
-git pull origin develop
-git stash pop
-```
+### Frontend (`frontend/.env`)
+```ini
+# Production API endpoint (or blank to use relative proxy /api/v1)
+VITE_API_BASE_URL="https://smart-complaint-handler-backend.vercel.app"
 
----
-
-### Saving & Pushing Changes
-When you complete a task or reach an implementation milestone, commit and push your work using standard Git conventions:
-
-```bash
-# 1. Review modified files:
-git status
-
-# 2. Stage your changes:
-git add backend/app/services/keyword_router.py
-# (or stage all tracked modifications: git add .)
-
-# 3. Create a descriptive commit:
-git commit -m "feat(M2): implement keyword router service"
-
-# 4. Pull upstream updates to integrate any concurrent commits:
-git pull origin develop
-
-# 5. Push to the development branch:
-git push origin develop
+# Institutional Google Workspace OAuth 2.0 Client ID
+VITE_GOOGLE_CLIENT_ID="your-client-id.apps.googleusercontent.com"
 ```
 
 ---
 
-### Resolving Merge Conflicts
-If Git reports a merge conflict due to simultaneous edits on the same lines:
-1. Open the conflicted file in your editor (e.g. VS Code).
-2. Locate the conflict markers (`<<<<<<< HEAD`, `=======`, `>>>>>>> origin/develop`).
-3. Select the desired changes, remove the conflict markers, and save the file.
-4. Stage the resolved file and commit:
-   ```bash
-   git add <resolved-file>
-   git commit -m "merge: resolve conflicts with develop"
-   git push origin develop
-   ```
+## API Reference
 
-> 📖 For an in-depth reference on Git commands, internal object graphs, and team collaboration conventions, see [**`docs/V1/TEAM_WORKFLOW_AND_GIT_GUIDE.md`**](docs/V1/TEAM_WORKFLOW_AND_GIT_GUIDE.md).
+The backend provides complete OpenAPI 3.0 documentation at `/docs`. Primary endpoints include:
 
----
+### Authentication & Profiles (`/api/v1/auth`)
+- `POST /auth/login` — Authenticate with email/password; returns JWT access and refresh tokens.
+- `POST /auth/register` — Create a new `@iiitnr.edu.in` student account.
+- `POST /auth/google` — Exchange Google Workspace OIDC token for campus JWT session.
+- `POST /auth/refresh` — Rotate expired access token using valid refresh token.
+- `GET /auth/me` — Retrieve active user profile, assigned role, and residence details.
+- `PATCH /auth/profile` — Update hostel name, room number, or phone.
+- `POST /auth/change-password` — Update user password with bcrypt hashing.
 
-## Modules & Subsystems (M1–M5)
+### Complaint Tickets (`/api/v1/tickets`)
+- `POST /tickets/` — File a new grievance with AI categorization and SLA binding.
+- `GET /tickets/` — List tickets with filtering by status, priority, department, or squad (IDOR-protected).
+- `GET /tickets/{tracking_code}` — Public tracking query by code (e.g., `TICK-LILW`).
+- `PATCH /tickets/{ticket_id}/status` — Advance ticket lifecycle status with mandatory audit notes.
+- `POST /tickets/{ticket_id}/override-priority` — Supervisory priority override with SLA recalculation.
+- `POST /tickets/{ticket_id}/reassign` — Reassign ticket to another squad with audit logging.
+- `POST /tickets/{ticket_id}/feedback` — Submit student 1-5 star rating and review.
 
-The platform is structured into **5 modular subsystems**. The source files in `backend/app/` and `frontend/src/` provide clean starter templates, each containing header references to their governing blueprints in `docs/V1/`:
+### Operations & Squads (`/api/v1/teams`)
+- `GET /teams/` — List all campus maintenance squads and assigned trades.
+- `GET /teams/workloads` — Retrieve real-time active ticket counts and technician capacity per squad.
 
-| Module | Subsystem Focus | Key Components | Implementation Blueprints |
-| :--- | :--- | :--- | :--- |
-| **M1** | **Data Layer & Application Shell** | SQLite WAL engine, ORM models (`Department`, `MaintenanceTeam`, `Ticket`), seed data, base Axios client, Layout shell, AppRouter | [**`M1 Central Overview`**](docs/V1/M1/00_M1_CENTRAL_OVERVIEW.md) (15 blueprints) |
-| **M2** | **Ingestion & Keyword Routing** | CSPRNG ticket code generator, keyword routing service, Pydantic schemas, complaint intake page, status lookup stepper | [**`M2 Central Overview`**](docs/V1/M2/00_M2_CENTRAL_OVERVIEW.md) (13 blueprints) |
-| **M3** | **Priority & Triage Engine** | Urgency scoring, hazard detection rules, domain classifier, `PriorityBadge`, debounced `LiveTriageCard`, supervisor override modal | [**`M3 Central Overview`**](docs/V1/M3/00_M3_CENTRAL_OVERVIEW.md) (12 blueprints) |
-| **M4** | **Workload Dispatch & Operations Desk** | Least-loaded dispatch algorithm, squad workload query service, `AdminDashboard` page, `TeamWorkloadView`, reassignment modal | [**`M4 Central Overview`**](docs/V1/M4/00_M4_CENTRAL_OVERVIEW.md) (12 blueprints) |
-| **M5** | **SLA Timers & Lifecycle Automata** | Priority-to-hours SLA calculator, finite-state machine, countdown timer pill, breach table, staff resolution dialog | [**`M5 Central Overview`**](docs/V1/M5/00_M5_CENTRAL_OVERVIEW.md) (12 blueprints) |
-
-> 💡 **Reference Implementation:** A verified, complete working reference implementation of all 64 files is permanently preserved at the Git tag **`v1.0-reference-impl`**. You can inspect it at any time with:  
-> `git checkout v1.0-reference-impl` (return to development with `git checkout develop`).
-
----
-
-## Developer Guide Curriculum (34 Manuals)
-
-For complete technical deep-dives into the languages, runtimes, protocols, and architectural patterns used across the codebase, consult the **Developer Guide Suite (`docs/developer_guide/`)**:
-
-* 📖 [**`docs/developer_guide/README.md`**](docs/developer_guide/README.md) — Master Curriculum Handbook & Full-Stack Mental Model.
-
-### Curriculum Structure
-* **Part I: Computer Science, OS & Network Foundations**
-  * [`Unit 00A`](docs/developer_guide/00A_DATA_STRUCTURES_ALGORITHMS_AND_COMPLEXITY.md): Data Structures, Algorithms & Complexity
-  * [`Unit 00B`](docs/developer_guide/00B_OPERATING_SYSTEMS_PROCESSES_AND_CONCURRENCY_MECHANICS.md): OS Processes, Threads & Concurrency
-  * [`Unit 01A`](docs/developer_guide/01A_COMPUTER_NETWORKING_OSI_DNS_AND_IP_ROUTING.md): Computer Networking, OSI, DNS & Routing
-  * [`Unit 01B`](docs/developer_guide/01B_HTTP_NETWORK_PROTOCOLS_AND_WIRE_FRAMING.md): HTTP Protocols, TCP Sockets & Wire Framing
-* **Part II: Backend Engineering, Relational Data & Schemas**
-  * [`Guide 01`](docs/developer_guide/01_PYTHON_LANGUAGE_AND_RUNTIME_MECHANICS.md): Python 3.10+ Language & CPython Runtime Mechanics
-  * [`Guide 02`](docs/developer_guide/02_FASTAPI_ASGI_WEB_ARCHITECTURE.md): FastAPI & Modern ASGI Web Architecture
-  * [`Guide 03`](docs/developer_guide/03_PYDANTIC_V2_DATA_VALIDATION_AND_SCHEMAS.md): Pydantic v2 & Data Contract Engineering
-  * [`Unit 03B`](docs/developer_guide/03B_SQL_RELATIONAL_LANGUAGE_AND_QUERY_MECHANICS.md): SQL Relational Language, Queries & Transactions
-  * [`Unit 03C`](docs/developer_guide/03C_REGULAR_EXPRESSIONS_AND_AUTOMATA_THEORY.md): Regular Expressions & Automata Theory
-  * [`Guide 04`](docs/developer_guide/04_SQLITE_STORAGE_MECHANICS_AND_WAL_MODE.md): SQLite 3 Engine Storage & WAL Mode
-  * [`Guide 05`](docs/developer_guide/05_SQLALCHEMY_ORM_AND_DATA_LAYER.md): SQLAlchemy 2.0 ORM & Relational Architecture
-* **Part III: Frontend Engineering, DOM & Reactive UI**
-  * [`Unit 05B`](docs/developer_guide/05B_JAVASCRIPT_CORE_LANGUAGE_AND_SYNTAX_PRIMITIVES.md): JavaScript Core Language & Syntax Primitives
-  * [`Unit 05C`](docs/developer_guide/05C_TYPESCRIPT_CORE_TYPE_SYSTEM_AND_STATIC_ANALYSIS.md): TypeScript Core Type System & Static Analysis
-  * [`Guide 06`](docs/developer_guide/06_JAVASCRIPT_RUNTIME_AND_V8_MECHANICS.md): Modern JavaScript (ES2022+) & V8 Mechanics
-  * [`Unit 06B`](docs/developer_guide/06B_HTML5_SEMANTICS_AND_CSS3_FOUNDATIONS.md): HTML5 Semantics, DOM Tree & CSS3 Box Model
-  * [`Guide 07`](docs/developer_guide/07_REACT_18_AND_VIRTUAL_DOM_ARCHITECTURE.md): React 18 & Virtual DOM Fiber Architecture
-  * [`Guide 08`](docs/developer_guide/08_TAILWIND_CSS_AND_POSTCSS_ENGINEERING.md): Tailwind CSS & PostCSS Engineering
-  * [`Guide 09`](docs/developer_guide/09_AXIOS_FETCH_AND_REST_PROTOCOLS.md): Axios & REST Wire Protocols
-  * [`Unit 09B`](docs/developer_guide/09B_PACKAGE_MANAGEMENT_DEPENDENCY_GRAPHS_AND_SEMVER.md): Package Management (NPM), Dependency Graphs & SemVer
-  * [`Guide 10`](docs/developer_guide/10_VITE_AND_MODERN_BUILD_TOOLCHAINS.md): Vite Build Engine & Module Bundling
-* **Part IV: Concurrency, Testing, Release & Browser Security**
-  * [`Guides 11–13`](docs/developer_guide/README.md#part-iv-concurrency-testing-release--browser-security): APScheduler, Pytest, Git Internals
-  * [`Guide 14 & 14B`](docs/developer_guide/14B_WEB_BROWSER_SECURITY_AND_ORIGIN_POLICIES.md): Multipart Uploads & Browser Security (SOP, CORS, CSP)
-  * [`Guides 15–21`](docs/developer_guide/README.md#part-iv-concurrency-testing-release--browser-security): Storage, Alembic, Lucide Icons, WebSockets, Middlewares, Form State Machines, HTTP Caching
-  * [`Unit 21B & Guide 22`](docs/developer_guide/21B_CRYPTOGRAPHIC_MATHEMATICS_ENCODING_AND_HASHING.md): Cryptographic Mathematics, Encodings, Hashing & JWT Authentication
+### Administrative Oversight (`/api/v1/admins`)
+- `GET /admins/staff-directory` — Retrieve all registered personnel with role badges and squad IDs.
+- `PATCH /admins/{user_id}/squad` — Assign or transfer a technician to a maintenance squad.
+- `POST /admins/set-password` — Administrative password update for any user.
 
 ---
 
 ## Testing & Quality Verification
 
-Run the automated quality gates to verify code changes before pushing:
+Run automated test suites to verify system integrity before deploying:
 
 ```bash
-# 1. Backend closed-loop integration test (Intake -> Routing -> Triage -> Dispatch -> SLA -> Resolution)
-pytest backend/tests/test_closed_loop.py -v
+# 1. Backend Closed-Loop Integration Test (Intake -> Routing -> Triage -> Dispatch -> SLA -> Resolution)
+cd backend
+.\venv\Scripts\activate
+pytest tests/test_closed_loop.py -v
 
-# 2. Frontend production build verification
-cd frontend
+# 2. Frontend Production Rollup Build Verification
+cd ../frontend
 npm run build
 ```
 
 ---
 
-## Documentation Index
+## Engineering Documentation Suite
 
-* 📄 [**`docs/PRODUCT_DESIGN_REPORT_PDR.md`**](docs/PRODUCT_DESIGN_REPORT_PDR.md) — **Product Design Report (PDR / PRD)**: Executive summary, user personas, NFRs, system architecture, data dictionary, and 5-student ownership matrix.
-* 🧭 [**`docs/README.md`**](docs/README.md) — Master documentation portal.
-* 📐 [**`docs/V1/README.md`**](docs/V1/README.md) — Version 1.0 module hub and blueprint index.
-* 🗺️ [**`docs/FILE_ARCHITECTURE_GUIDE.md`**](docs/FILE_ARCHITECTURE_GUIDE.md) — Comprehensive 72-file repository inventory.
-* 👥 [**`docs/V1/TEAM_WORKFLOW_AND_GIT_GUIDE.md`**](docs/V1/TEAM_WORKFLOW_AND_GIT_GUIDE.md) — Team collaboration manual, zero-blocking mock contracts, and concurrency DAG.
-* ⚖️ [**`docs/TECH_STACK_DECISION.md`**](docs/TECH_STACK_DECISION.md) — Technical decision rationales (FastAPI, SQLite WAL, React Vite, Tailwind).
-* 🚀 [**`docs/VERSION_BLUEPRINT_ROADMAP.md`**](docs/VERSION_BLUEPRINT_ROADMAP.md) — Long-term roadmap from V1.0 to V2.0 (AI/NLP) and V3.0 (IoT).
+Comprehensive technical manuals and architectural blueprints are maintained under the `docs/` directory:
+
+- [**Live 5-Person Walkthrough Guide**](docs/WALKTHROUGH_GUIDE.md) — Screen-by-screen presentation script and feature checklist.
+- [**Technology Stack & Deployment Architecture**](docs/TECH_STACK_AND_DEPLOYMENT.md) — Comprehensive technical reference covering libraries, cloud services, and Vercel/Supabase configurations.
+- [**Product Design Report (PDR)**](docs/PRODUCT_DESIGN_REPORT_PDR.md) — Formal engineering report with requirements, persona definitions, NFRs, and ER diagrams.
+- [**Master Developer Guide Curriculum**](docs/developer_guide/README.md) — 34-manual textbook covering Python, FastAPI, React 18, SQL, automata theory, and web security.
+- [**Repository File Architecture**](docs/FILE_ARCHITECTURE_GUIDE.md) — Complete file inventory across backend, frontend, and database models.
+
+---
+
+## Institutional License & Ownership
+
+Developed for the **International Institute of Information Technology, Naya Raipur (IIIT-NR)**.  
+Licensed under the **MIT License**. All rights reserved.
