@@ -22,7 +22,7 @@ except ImportError:
 def _resolve_default_database_url() -> str:
     """
     Resolve database connection URL from Supabase / PostgreSQL environment variables.
-    Enforces Supabase PostgreSQL connection string across production and local execution.
+    Production requires an explicit URL; local development falls back to SQLite.
     """
     for env_key in (
         "DATABASE_URL",
@@ -36,12 +36,26 @@ def _resolve_default_database_url() -> str:
             if val.startswith("postgres://"):
                 return val.replace("postgres://", "postgresql://", 1)
             return val
-    return "postgresql://postgres.your-project-ref:REDACTED_DB_PASSWORD@aws-0-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require"
+    if _is_production_env():
+        raise RuntimeError(
+            "DATABASE_URL (or POSTGRES_URL / SUPABASE_DB_URL) must be set in production."
+        )
+    return "sqlite:///./smart_complaints.db"
 
 
 def _is_production_env() -> bool:
     env = os.getenv("ENVIRONMENT", os.getenv("VERCEL_ENV", "")).strip().lower()
     return bool(os.getenv("VERCEL")) or env in ("production", "prod", "staging")
+
+
+def _resolve_secret_key() -> str:
+    for env_key in ("SECRET_KEY", "JWT_SECRET_KEY", "SUPABASE_JWT_SECRET"):
+        val = os.getenv(env_key, "").strip()
+        if val:
+            return val
+    if _is_production_env():
+        raise RuntimeError("SECRET_KEY must be set in production.")
+    return "dev-only-insecure-secret-key-do-not-use-in-production"
 
 
 class Settings(BaseSettings):
@@ -62,21 +76,9 @@ class Settings(BaseSettings):
     DB_CONNECT_TIMEOUT_SECONDS: int = 10
 
     # Cryptographic JWT & OTP Settings (with PREVIOUS_SECRET_KEY support for zero-downtime key rotation)
-    SECRET_KEY: str = os.getenv(
-        "SECRET_KEY",
-        os.getenv(
-            "JWT_SECRET_KEY",
-            os.getenv(
-                "SUPABASE_JWT_SECRET",
-                "REDACTED_SECRET_KEY",
-            ),
-        ),
-    )
+    SECRET_KEY: str = _resolve_secret_key()
     PREVIOUS_SECRET_KEY: Optional[str] = os.getenv("PREVIOUS_SECRET_KEY") or None
-    REFRESH_SECRET_KEY: str = os.getenv(
-        "REFRESH_SECRET_KEY",
-        f"{os.getenv('SECRET_KEY', 'REDACTED_SECRET_KEY')}-refresh",
-    )
+    REFRESH_SECRET_KEY: str = os.getenv("REFRESH_SECRET_KEY") or f"{_resolve_secret_key()}-refresh"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_HOURS: int = 24
     REMEMBER_ME_EXPIRE_DAYS: int = 30
@@ -102,6 +104,10 @@ class Settings(BaseSettings):
     )
 
     # Security & Access Control Policies
+    ENFORCE_STRICT_RBAC: bool = (
+        os.getenv("ENFORCE_STRICT_RBAC", "true" if _is_production_env() else "false").lower()
+        in ("true", "1", "yes")
+    )
     AUTO_SEED_ON_STARTUP: bool = (
         os.getenv("AUTO_SEED_ON_STARTUP", "false").lower() in ("true", "1", "yes")
     )
