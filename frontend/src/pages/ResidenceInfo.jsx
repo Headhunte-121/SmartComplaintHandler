@@ -159,14 +159,14 @@ export default function ResidenceInfo() {
   const isDayScholar = selectedHostel === 'Day Scholar (Off-Campus)';
 
   return (
-    <div className="min-h-screen w-full flex flex-col justify-center items-center px-4 py-10 relative overflow-hidden bg-[#050608] text-zinc-100 font-sans antialiased selection:bg-white/20 selection:text-white">
+    <div className="min-h-screen w-full flex flex-col justify-center items-center px-4 py-10 relative overflow-hidden bg-[#0b0b0d] text-zinc-100 font-sans antialiased selection:bg-white/20 selection:text-white">
       {/* Subtle Specular Ambient */}
       <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.03),transparent_60%)]" />
 
       <div className="relative z-10 w-full max-w-md space-y-5">
         {/* Emblem & Header */}
         <div className="text-center space-y-2.5">
-          <div className="relative inline-flex p-3 rounded-2xl bg-white/[0.04] border border-white/[0.12] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.15),0_6px_20px_rgba(0,0,0,0.5)]">
+          <div className="relative inline-flex p-3 rounded-lg bg-white/[0.04] border border-white/[0.12]">
             <img
               src="/iiitnr_logo.png"
               alt="IIIT Naya Raipur"
@@ -188,7 +188,7 @@ export default function ResidenceInfo() {
         </div>
 
         {/* Smoked Black Glass Main Card */}
-        <div className="rounded-2xl border border-white/[0.12] bg-[#0c0d12]/90 backdrop-blur-xl p-5 sm:p-6 space-y-4 relative overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8),inset_0_1px_0_0_rgba(255,255,255,0.08)]">
+        <div className="rounded-lg border border-white/[0.12] bg-[#111113]/90 p-5 sm:p-6 space-y-4 relative overflow-hidden">
           <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
 
           {/* Already Completed Notice */}
@@ -251,17 +251,17 @@ export default function ResidenceInfo() {
                 value={selectedHostel}
                 onChange={(e) => handleHostelChange(e.target.value)}
                 required
-                className="w-full rounded-xl border border-white/[0.1] bg-[#050608] text-white px-3.5 py-2.5 text-xs sm:text-sm focus:border-white/30 focus:outline-none transition-all cursor-pointer"
+                className="w-full rounded-xl border border-white/[0.1] bg-[#0b0b0d] text-white px-3.5 py-2.5 text-xs sm:text-sm focus:border-white/30 focus:outline-none transition-all cursor-pointer"
               >
-                <option value="" disabled className="bg-[#050608] text-zinc-500">
+                <option value="" disabled className="bg-[#0b0b0d] text-zinc-500">
                   Select your Hostel...
                 </option>
                 {hostelList.map((h) => (
-                  <option key={h.id} value={h.name} className="bg-[#050608] text-white">
+                  <option key={h.id} value={h.name} className="bg-[#0b0b0d] text-white">
                     {h.name}
                   </option>
                 ))}
-                <option value="Day Scholar (Off-Campus)" className="bg-[#050608] text-white">
+                <option value="Day Scholar (Off-Campus)" className="bg-[#0b0b0d] text-white">
                   Day Scholar (Off-Campus Commuter)
                 </option>
               </select>
@@ -279,7 +279,7 @@ export default function ResidenceInfo() {
                   placeholder="e.g. 331, 204, B-312"
                   value={selectedRoomNumber}
                   onChange={(e) => setSelectedRoomNumber(e.target.value)}
-                  className="w-full rounded-xl border border-white/[0.1] bg-[#050608] text-white placeholder-zinc-500 px-3.5 py-2.5 text-xs sm:text-sm font-mono focus:border-white/30 focus:outline-none"
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#0b0b0d] text-white placeholder-zinc-500 px-3.5 py-2.5 text-xs sm:text-sm font-mono focus:border-white/30 focus:outline-none"
                 />
               </div>
             )}
@@ -297,7 +297,7 @@ export default function ResidenceInfo() {
                 placeholder="+91 98765 43210"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full rounded-xl border border-white/[0.1] bg-[#050608] text-white placeholder-zinc-500 px-3.5 py-2.5 text-xs sm:text-sm font-mono focus:border-white/30 focus:outline-none"
+                className="w-full rounded-xl border border-white/[0.1] bg-[#0b0b0d] text-white placeholder-zinc-500 px-3.5 py-2.5 text-xs sm:text-sm font-mono focus:border-white/30 focus:outline-none"
               />
             </div>
 
@@ -306,7 +306,7 @@ export default function ResidenceInfo() {
               <button
                 type="submit"
                 disabled={loading || savedSuccess}
-                className="w-full py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs rounded-xl shadow-[0_2px_14px_rgba(59,130,246,0.25)] border border-blue-400/30 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center space-x-2"
+                className="w-full py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs rounded-xl border border-blue-400/30 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center space-x-2"
               >
                 <span>{loading ? 'Saving...' : 'Save Residence & Enter Portal →'}</span>
               </button>

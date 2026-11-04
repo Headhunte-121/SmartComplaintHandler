@@ -232,18 +232,46 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#121317] text-zinc-100 flex flex-col justify-center items-center p-4 sm:p-6 relative font-sans selection:bg-white/20 selection:text-white overflow-hidden">
-      {/* Subtle Specular Sheen (No Glaring Neon) */}
-      <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.03),transparent_60%)]" />
+    <div className="min-h-screen flex bg-[#0b0b0d] text-zinc-100 font-sans selection:bg-indigo-500/30 selection:text-white">
+      {/* Brand panel */}
+      <aside className="relative hidden lg:flex lg:w-[48%] flex-col justify-between overflow-hidden border-r border-white/[0.06] p-12 xl:p-16">
+        <div className="brand-grid absolute inset-0 pointer-events-none" />
+        <div className="absolute -top-32 -left-24 h-96 w-96 rounded-full bg-indigo-600/25 blur-[120px] pointer-events-none" />
+        <div className="absolute bottom-0 right-0 h-80 w-80 rounded-full bg-emerald-500/10 blur-[120px] pointer-events-none" />
+        <div className="relative flex items-center gap-3">
+          <img src="/iiitnr_logo.png" alt="IIIT Naya Raipur" className="h-10 w-10 object-contain" />
+          <span className="font-display text-sm font-bold tracking-wide text-zinc-200">IIIT Naya Raipur</span>
+        </div>
+        <div className="relative max-w-md space-y-5">
+          <h2 className="font-display text-4xl xl:text-5xl font-extrabold leading-[1.08] tracking-tight">
+            Report it once.<br /><span className="text-[#aeb5f0]">We&apos;ll see it through.</span>
+          </h2>
+          <p className="text-[15px] leading-relaxed text-zinc-400">
+            One campus desk for hostel, electrical, plumbing, network and facilities issues, with live triage, squad dispatch and SLA tracking from report to resolution.
+          </p>
+          <div className="grid grid-cols-3 gap-3 pt-2">
+            {[['AI', 'Priority triage'], ['Live', 'Squad dispatch'], ['SLA', 'Timed to resolve']].map(([k, v]) => (
+              <div key={k} className="rounded-xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-3">
+                <div className="font-display text-lg font-bold text-white">{k}</div>
+                <div className="text-[11px] text-zinc-500">{v}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <p className="relative text-xs text-zinc-600">Campus Facilities Portal · Estate &amp; Facilities Directorate</p>
+      </aside>
+
+      <div className="relative flex flex-1 items-center justify-center p-4 sm:p-8 overflow-hidden">
+      <div className="fixed inset-0 pointer-events-none lg:hidden bg-[radial-gradient(60%_40%_at_50%_0%,rgba(94,106,210,0.18),transparent_70%)]" />
 
       {/* Main Glass Card */}
-      <div className="relative z-10 w-full max-w-md rounded-2xl border border-white/[0.08] bg-[#0c0d12]/90 backdrop-blur-2xl p-6 sm:p-8 space-y-6 shadow-[0_20px_60px_rgba(0,0,0,0.9),inset_0_1px_0_0_rgba(255,255,255,0.12)]">
+      <div className="relative z-10 w-full max-w-md rounded-lg border border-white/[0.08] bg-[#111113]/90 p-6 sm:p-8 space-y-6">
         {/* Specular Top Rim */}
         <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
 
         {/* Institutional Header */}
         <div className="flex flex-col items-center text-center space-y-3">
-          <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-white/[0.04] border border-white/[0.08] p-2 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.15),0_6px_20px_rgba(0,0,0,0.5)]">
+          <div className="relative flex h-16 w-16 items-center justify-center rounded-lg bg-white/[0.04] border border-white/[0.08] p-2">
             <img
               src="/iiitnr_logo.png"
               alt="IIIT Naya Raipur Logo"
@@ -305,7 +333,7 @@ export default function Login() {
           type="button"
           onClick={handleContinueWithGoogle}
           disabled={googleLoading || loading}
-          className="w-full py-3 px-4 font-bold text-xs rounded-xl border border-white/[0.08] bg-white/[0.04] hover:bg-white/[0.08] hover:border-white/30 text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] transition-all flex items-center justify-center space-x-2.5 cursor-pointer disabled:opacity-50"
+          className="w-full py-3 px-4 font-bold text-xs rounded-xl border border-white/[0.08] bg-white/[0.04] hover:bg-white/[0.08] hover:border-white/30 text-white transition-all flex items-center justify-center space-x-2.5 cursor-pointer disabled:opacity-50"
         >
           <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z" />
@@ -348,7 +376,7 @@ export default function Login() {
 
           {/* Auto-detected Profile Chip */}
           {detectedProfile && (
-            <div className="p-3.5 rounded-xl border border-indigo-500/25 bg-indigo-950/20 text-zinc-100 flex items-center justify-between text-xs animate-fade-in shadow-[inset_0_1px_0_0_rgba(129,140,248,0.15)]">
+            <div className="p-3.5 rounded-xl border border-indigo-500/25 bg-indigo-950/20 text-zinc-100 flex items-center justify-between text-xs animate-fade-in">
               <div className="min-w-0 pr-2">
                 <div className="font-bold text-white truncate">{detectedProfile.name}</div>
                 <div className="text-[11px] text-zinc-400 font-mono truncate">
@@ -394,7 +422,7 @@ export default function Login() {
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="w-3.5 h-3.5 rounded border-white/[0.2] bg-[#121317] text-white focus:ring-white/20 cursor-pointer"
+                className="w-3.5 h-3.5 rounded border-white/[0.2] bg-[#141416] text-white focus:ring-white/20 cursor-pointer"
               />
               <span>Keep me signed in</span>
             </label>
@@ -410,7 +438,7 @@ export default function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 bg-gradient-to-r from-[#ff5a36] to-[#f04824] hover:from-[#ff6b4a] hover:to-[#ff5a36] text-white font-bold text-xs rounded-xl shadow-[0_4px_16px_rgba(240,72,36,0.35)] border border-white/20 transition-all cursor-pointer disabled:opacity-50"
+            className="w-full py-3 bg-[#5e6ad2] hover:bg-[#6e79e0] text-white font-bold text-xs rounded-xl border border-white/20 transition-all cursor-pointer disabled:opacity-50"
           >
             {loading ? 'Authenticating...' : 'Sign In to Campus Desk'}
           </button>
@@ -421,18 +449,19 @@ export default function Login() {
           <span className="text-zinc-400">New scholar or faculty member?</span>
           <Link
             to="/register"
-            className="font-bold text-blue-400 hover:text-blue-300 transition-colors inline-flex items-center gap-1 cursor-pointer"
+            className="font-bold text-indigo-300 hover:text-indigo-200 transition-colors inline-flex items-center gap-1 cursor-pointer"
           >
             <span>Create account</span>
             <span>→</span>
           </Link>
         </div>
       </div>
+      </div>
 
       {/* Dev Mode Google Client ID Setup Dialog */}
       {!IS_PROD_BUILD && showClientIdModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fade-in">
-          <div className="rounded-2xl max-w-md w-full p-6 space-y-4 border border-white/[0.14] bg-gradient-to-b from-[#1b1d24] to-[#14151b] text-zinc-100 shadow-2xl">
+          <div className="rounded-lg max-w-md w-full p-6 space-y-4 border border-white/[0.14] bg-[#111113] text-zinc-100">
             <h3 className="text-base font-black text-white">Configure Google Client ID</h3>
             <p className="text-xs text-zinc-400">
               Provide your Google OAuth 2.0 Client ID for localhost testing.
@@ -442,7 +471,7 @@ export default function Login() {
               placeholder="123456-abc.apps.googleusercontent.com"
               value={clientIdInput}
               onChange={(e) => setClientIdInput(e.target.value)}
-              className="w-full rounded-xl border border-white/[0.1] bg-[#121317] text-white placeholder-zinc-500 px-4 py-2.5 text-xs font-mono focus:border-white/40 focus:outline-none"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#141416] text-white placeholder-zinc-500 px-4 py-2.5 text-xs font-mono focus:border-white/40 focus:outline-none"
             />
             <div className="flex justify-end space-x-2 pt-2">
               <button
@@ -474,7 +503,7 @@ export default function Login() {
       {/* Institutional Password Reset & Setup Modal */}
       {showResetModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fade-in">
-          <div className="rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-5 border border-white/[0.14] bg-[#0c0d12]/95 text-zinc-100 shadow-[0_25px_60px_rgba(0,0,0,0.9),inset_0_1px_0_0_rgba(255,255,255,0.1)] relative overflow-hidden">
+          <div className="rounded-xl max-w-md w-full p-6 sm:p-7 space-y-5 border border-white/[0.14] bg-[#111113]/95 text-zinc-100 relative overflow-hidden">
             {/* Top Specular Rim */}
             <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
 
@@ -501,7 +530,7 @@ export default function Login() {
 
             <div className="space-y-3 pt-1">
               {/* Option 1: Google SSO (Instant Reset) */}
-              <div className="p-4 rounded-2xl border border-white/[0.1] bg-white/[0.03] space-y-2.5">
+              <div className="p-4 rounded-lg border border-white/[0.1] bg-white/[0.03] space-y-2.5">
                 <div className="flex items-center gap-2">
                   <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                   <span className="text-xs font-bold text-white">Google Workspace SSO (Instant)</span>
@@ -530,7 +559,7 @@ export default function Login() {
               </div>
 
               {/* Option 2: Directorate & Staff Assistance */}
-              <div className="p-3.5 rounded-2xl border border-white/[0.06] bg-white/[0.015] text-[11px] text-zinc-400 space-y-1">
+              <div className="p-3.5 rounded-lg border border-white/[0.06] bg-white/[0.015] text-[11px] text-zinc-400 space-y-1">
                 <span className="font-semibold text-zinc-300 block">Staff / Engineering Technicians</span>
                 <p>
                   Institutional accounts provisioned without Google Workspace can request password resets through the Estate &amp; Facilities Directorate (Room 104) or via <span className="text-zinc-200 font-mono">facilities@iiitnr.edu.in</span>.

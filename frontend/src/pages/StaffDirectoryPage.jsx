@@ -178,48 +178,21 @@ export default function StaffDirectoryPage() {
   }, [admins, roleFilter, searchQuery]);
 
   return (
-    <div className="w-full min-h-screen bg-[#050608] text-zinc-100 font-sans antialiased selection:bg-white/20 selection:text-white p-4 sm:p-6 lg:p-8 space-y-6 relative">
-      {/* Subtle specular ambient sheen */}
-      <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.03),transparent_60%)]" />
+    <div className="w-full min-h-screen bg-[#0b0b0d] text-zinc-100 font-sans antialiased selection:bg-white/20 selection:text-white p-4 sm:p-6 lg:p-8 space-y-6 relative">
 
-      {/* Header Bar */}
-      <div className="p-6 sm:p-7 rounded-3xl border border-white/[0.12] bg-[#0c0d12]/90 backdrop-blur-xl relative overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8),inset_0_1px_0_0_rgba(255,255,255,0.08)]">
-        <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
-
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="text-[10px] font-mono uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 text-indigo-400">
-                Institutional Governance
-              </span>
-              <span className="text-zinc-600">•</span>
-              <span className="text-xs font-mono text-zinc-400">
-                {admins.length} Registered Staff Members
-              </span>
-            </div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-white">
-              Staff Directory &amp; RBAC Access Control
-            </h1>
-            <p className="text-xs text-zinc-400 mt-1 max-w-2xl">
-              Authorize facility supervisors, assign squad leads, manage technician credentials, and configure institutional access permissions across IIIT Naya Raipur.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => setIsAddModalOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs shadow-[0_2px_12px_rgba(59,130,246,0.25)] border border-blue-400/30 transition-all cursor-pointer flex items-center gap-2"
-            >
-              <UserPlus size={14} />
-              <span>Provision Staff Account</span>
-            </button>
-          </div>
+      {/* Page header */}
+      <header className="-mx-4 -mt-4 sm:-mx-6 sm:-mt-6 lg:-mx-8 lg:-mt-8 flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-2 sm:px-6 lg:px-8">
+        <div className="flex min-w-0 items-center gap-3">
+          <h1 className="text-[15px] font-semibold tracking-tight">Staff and roles</h1>
+          <span className="hidden sm:inline text-xs text-zinc-500">{admins.length} registered staff members</span>
         </div>
-      </div>
+        <button type="button" onClick={() => setIsAddModalOpen(true)} className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#5e6ad2] px-3 text-xs font-semibold text-white hover:bg-[#6e79e0] cursor-pointer">
+          <UserPlus size={13} /> Add staff account
+        </button>
+      </header>
 
       {toastMsg && (
-        <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-xs font-bold text-emerald-300 flex items-center justify-between shadow-xl animate-fade-in">
+        <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-xs font-bold text-emerald-300 flex items-center justify-between animate-fade-in">
           <div className="flex items-center gap-2">
             <CheckCircle2 size={16} className="text-emerald-400" />
             <span>{toastMsg}</span>
@@ -231,14 +204,14 @@ export default function StaffDirectoryPage() {
       )}
 
       {error && (
-        <div className="p-4 rounded-xl border border-rose-800/80 bg-rose-950/60 text-xs font-semibold text-rose-300 flex items-center gap-2 shadow-xl">
+        <div className="p-4 rounded-xl border border-rose-800/80 bg-rose-950/60 text-xs font-semibold text-rose-300 flex items-center gap-2">
           <AlertTriangle size={16} className="text-rose-400 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {/* Filter & Search Header */}
-      <div className="p-4 rounded-2xl border border-white/[0.12] bg-[#0c0d12]/90 backdrop-blur-xl flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-[0_16px_40px_rgba(0,0,0,0.6),inset_0_1px_0_0_rgba(255,255,255,0.08)]">
+      <div className="p-4 rounded-lg border border-white/[0.12] bg-[#111113]/90 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex items-center gap-2 flex-1 max-w-lg">
           <div className="relative w-full">
             <input
@@ -246,7 +219,7 @@ export default function StaffDirectoryPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search staff by name, email, department, or phone..."
-              className="w-full px-3.5 py-2 pl-9 rounded-xl border border-white/[0.1] bg-[#050608] text-white text-xs font-medium placeholder-zinc-500 focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10 transition-all"
+              className="w-full px-3.5 py-2 pl-9 rounded-xl border border-white/[0.1] bg-[#0b0b0d] text-white text-xs font-medium placeholder-zinc-500 focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10 transition-all"
             />
             <Search size={14} className="absolute left-3 top-2.5 text-zinc-500" />
           </div>
@@ -265,7 +238,7 @@ export default function StaffDirectoryPage() {
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="px-3.5 py-2 rounded-xl border border-white/[0.1] bg-[#050608] text-white text-xs font-medium focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
+            className="px-3.5 py-2 rounded-xl border border-white/[0.1] bg-[#0b0b0d] text-white text-xs font-medium focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
           >
             <option value="ALL">All Roles ({admins.length})</option>
             <option value="SUPER_ADMIN">SUPER_ADMIN (Directorate)</option>
@@ -276,7 +249,7 @@ export default function StaffDirectoryPage() {
       </div>
 
       {/* Staff Table */}
-      <div className="rounded-3xl border border-white/[0.12] bg-[#0c0d12]/90 backdrop-blur-xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8),inset_0_1px_0_0_rgba(255,255,255,0.08)]">
+      <div className="rounded-xl border border-white/[0.12] bg-[#111113]/90 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
@@ -347,7 +320,7 @@ export default function StaffDirectoryPage() {
                                 onChange={(e) => handleAssignSquad(staff.id, e.target.value)}
                                 disabled={updatingSquadStaffId === staff.id}
                                 title="Assign or reassign maintenance squad"
-                                className="w-full text-[11px] rounded-lg border border-white/[0.1] bg-[#050608] px-2 py-1 text-zinc-200 outline-none focus:border-white/30 focus:ring-1 focus:ring-white/20 transition cursor-pointer"
+                                className="w-full text-[11px] rounded-lg border border-white/[0.1] bg-[#0b0b0d] px-2 py-1 text-zinc-200 outline-none focus:border-white/30 focus:ring-1 focus:ring-white/20 transition cursor-pointer"
                               >
                                 <option value="">— Unassigned Squad —</option>
                                 {squads.map((sq) => (
@@ -401,7 +374,7 @@ export default function StaffDirectoryPage() {
       </div>
 
       {/* Danger Zone: Database Sanitize / Purge */}
-      <div className="p-6 rounded-2xl border border-rose-500/30 bg-rose-500/10 transition-colors shadow-xl">
+      <div className="p-6 rounded-lg border border-rose-500/30 bg-rose-500/10 transition-colors">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h3 className="text-sm font-bold text-rose-400 flex items-center gap-2">
@@ -416,7 +389,7 @@ export default function StaffDirectoryPage() {
           <button
             type="button"
             onClick={() => setIsPurgeConfirmOpen(true)}
-            className="px-4 py-2 rounded-xl text-xs font-bold transition-all bg-rose-600 hover:bg-rose-500 text-white cursor-pointer shadow-lg shadow-rose-600/20 shrink-0"
+            className="px-4 py-2 rounded-xl text-xs font-bold transition-all bg-rose-600 hover:bg-rose-500 text-white cursor-pointer shadow-rose-600/20 shrink-0"
           >
             Purge All Complaint Tickets
           </button>
@@ -426,7 +399,7 @@ export default function StaffDirectoryPage() {
       {/* Add Staff Modal */}
       {isAddModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-          <div className="w-full max-w-md p-6 rounded-3xl border border-white/[0.14] bg-[#0c0d12]/95 text-zinc-100 shadow-[0_25px_60px_rgba(0,0,0,0.9),inset_0_1px_0_0_rgba(255,255,255,0.1)] space-y-5 relative overflow-hidden">
+          <div className="w-full max-w-md p-6 rounded-xl border border-white/[0.14] bg-[#111113]/95 text-zinc-100 space-y-5 relative overflow-hidden">
             <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
 
             <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
@@ -451,7 +424,7 @@ export default function StaffDirectoryPage() {
                   value={staffName}
                   onChange={(e) => setStaffName(e.target.value)}
                   placeholder="e.g. Er. Manoj Verma"
-                  className="w-full px-3 py-2 rounded-xl border border-white/[0.1] bg-[#050608] text-white text-xs focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
+                  className="w-full px-3 py-2 rounded-xl border border-white/[0.1] bg-[#0b0b0d] text-white text-xs focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
                 />
               </div>
 
@@ -463,7 +436,7 @@ export default function StaffDirectoryPage() {
                   value={staffEmail}
                   onChange={(e) => setStaffEmail(e.target.value)}
                   placeholder="name@iiitnr.edu.in"
-                  className="w-full px-3 py-2 rounded-xl border border-white/[0.1] bg-[#050608] text-white text-xs font-mono focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
+                  className="w-full px-3 py-2 rounded-xl border border-white/[0.1] bg-[#0b0b0d] text-white text-xs font-mono focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
                 />
               </div>
 
@@ -473,7 +446,7 @@ export default function StaffDirectoryPage() {
                   <select
                     value={staffRole}
                     onChange={(e) => setStaffRole(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-white/[0.1] bg-[#050608] text-white text-xs focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
+                    className="w-full px-3 py-2 rounded-xl border border-white/[0.1] bg-[#0b0b0d] text-white text-xs focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
                   >
                     <option value="ADMIN">ADMIN</option>
                     <option value="TECHNICIAN">TECHNICIAN</option>
@@ -486,7 +459,7 @@ export default function StaffDirectoryPage() {
                   <select
                     value={staffDept}
                     onChange={(e) => setStaffDept(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-white/[0.1] bg-[#050608] text-white text-xs focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
+                    className="w-full px-3 py-2 rounded-xl border border-white/[0.1] bg-[#0b0b0d] text-white text-xs focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
                   >
                     {CAMPUS_DEPARTMENTS.map((dept) => (
                       <option key={dept} value={dept}>
@@ -504,7 +477,7 @@ export default function StaffDirectoryPage() {
                   value={staffPhone}
                   onChange={(e) => setStaffPhone(e.target.value)}
                   placeholder="+91-771-2474..."
-                  className="w-full px-3 py-2 rounded-xl border border-white/[0.1] bg-[#050608] text-white text-xs font-mono focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
+                  className="w-full px-3 py-2 rounded-xl border border-white/[0.1] bg-[#0b0b0d] text-white text-xs font-mono focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
                 />
               </div>
 
@@ -515,7 +488,7 @@ export default function StaffDirectoryPage() {
                 <select
                   value={staffSquadId}
                   onChange={(e) => setStaffSquadId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-white/[0.1] bg-[#050608] text-white text-xs focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
+                  className="w-full px-3 py-2 rounded-xl border border-white/[0.1] bg-[#0b0b0d] text-white text-xs focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
                 >
                   <option value="">— Unassigned (Assign Later) —</option>
                   {squads.map((sq) => (
@@ -537,7 +510,7 @@ export default function StaffDirectoryPage() {
                 <button
                   type="submit"
                   disabled={submittingStaff}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white cursor-pointer shadow-[0_2px_12px_rgba(59,130,246,0.25)] border border-blue-400/30 disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white cursor-pointer border border-blue-400/30 disabled:opacity-50"
                 >
                   {submittingStaff ? 'Provisioning...' : 'Confirm & Authorize'}
                 </button>
@@ -550,7 +523,7 @@ export default function StaffDirectoryPage() {
       {/* Purge Confirmation Modal */}
       {isPurgeConfirmOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-          <div className="w-full max-w-md p-6 rounded-3xl border border-rose-800/80 bg-[#0c1017]/95 text-zinc-100 shadow-2xl space-y-4 relative overflow-hidden">
+          <div className="w-full max-w-md p-6 rounded-xl border border-rose-800/80 bg-[#0c1017]/95 text-zinc-100 space-y-4 relative overflow-hidden">
             <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-rose-500 to-transparent" />
             <h3 className="text-base font-bold text-rose-400">Confirm Database Ticket Purge</h3>
             <p className="text-xs leading-relaxed text-zinc-400">
@@ -568,7 +541,7 @@ export default function StaffDirectoryPage() {
                 type="button"
                 disabled={purging}
                 onClick={handlePurgeTickets}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer shadow-lg shadow-rose-600/20"
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer shadow-rose-600/20"
               >
                 {purging ? 'Purging...' : 'Yes, Purge All Complaints'}
               </button>

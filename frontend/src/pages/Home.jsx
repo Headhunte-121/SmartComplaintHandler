@@ -38,12 +38,12 @@ export default function Home() {
   };
 
   return (
-    <div className="w-full min-h-screen flex flex-col space-y-0 bg-[#050608] text-zinc-100 relative font-sans selection:bg-white/20 selection:text-white overflow-x-hidden">
+    <div className="w-full min-h-screen flex flex-col space-y-0 bg-[#0b0b0d] text-zinc-100 relative font-sans selection:bg-white/20 selection:text-white overflow-x-hidden">
       {/* Subtle Specular Ambient (No Glaring Neon) */}
       <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.03),transparent_60%)]" />
 
       {/* Smoked Black Glass Hero Header */}
-      <div className="w-full px-4 sm:px-8 lg:px-12 py-7 relative z-10 border-b border-white/[0.08] bg-[#07080c]/90 backdrop-blur-xl">
+      <div className="w-full px-4 sm:px-8 lg:px-12 py-7 relative z-10 border-b border-white/[0.08] bg-[#07080c]/90">
         <div className="w-full flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-indigo-500/10 border border-indigo-500/30 text-indigo-300">
@@ -60,7 +60,7 @@ export default function Home() {
             <div className="flex flex-wrap items-center gap-2.5 pt-2">
               <Link
                 to={`/submit?building=${encodeURIComponent(selectedMapBuilding)}`}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs shadow-[0_2px_12px_rgba(59,130,246,0.25)] border border-blue-400/30 transition-all inline-flex items-center gap-2 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs border border-blue-400/30 transition-all inline-flex items-center gap-2 cursor-pointer"
               >
                 <Plus size={14} />
                 <span>Report Issue ({selectedMapBuilding.split(' (')[0]})</span>
@@ -106,18 +106,18 @@ export default function Home() {
 
           <form
             onSubmit={handleTrackSubmit}
-            className="flex items-center gap-2 p-1.5 rounded-xl border border-white/[0.1] bg-[#050608] shadow-lg w-full lg:w-auto"
+            className="flex items-center gap-2 p-1.5 rounded-xl border border-white/[0.1] bg-[#0b0b0d] w-full lg:w-auto"
           >
             <input
               type="text"
               value={trackingCode}
               onChange={(e) => setTrackingCode(e.target.value)}
               placeholder="Track Code (e.g. SCH-...)"
-              className="w-full sm:w-56 px-3.5 py-2 rounded-lg text-xs font-mono bg-[#050608] border border-white/[0.08] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30 transition-colors"
+              className="w-full sm:w-56 px-3.5 py-2 rounded-lg text-xs font-mono bg-[#0b0b0d] border border-white/[0.08] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30 transition-colors"
             />
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs shadow-[0_2px_12px_rgba(59,130,246,0.25)] border border-blue-400/30 transition-all cursor-pointer shrink-0 inline-flex items-center gap-1.5"
+              className="px-4 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs border border-blue-400/30 transition-all cursor-pointer shrink-0 inline-flex items-center gap-1.5"
             >
               <span>Track</span>
               <ArrowRight size={13} />
@@ -145,12 +145,12 @@ export default function Home() {
 
       {/* Hostels & Campus Spots Grid (Full-Width, Modernized) */}
       <div className="w-full px-4 sm:px-8 lg:px-12 py-8 relative z-10 bg-transparent">
-        <div className="w-full p-6 sm:p-7 space-y-5 rounded-2xl bg-[#0c0d12]/90 backdrop-blur-xl border border-white/[0.12] shadow-[0_16px_40px_rgba(0,0,0,0.6),inset_0_1px_0_0_rgba(255,255,255,0.08)] relative overflow-hidden">
+        <div className="w-full p-6 sm:p-7 space-y-5 rounded-lg bg-[#111113]/90 border border-white/[0.12] relative overflow-hidden">
           <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
 
           <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[#ff5a36]/15 border border-[#ff5a36]/30 text-[#ff7a5c] flex items-center justify-center">
+              <div className="w-8 h-8 rounded-lg bg-[#5e6ad2]/15 border border-[#5e6ad2]/30 text-[#aeb5f0] flex items-center justify-center">
                 <HomeIcon size={16} />
               </div>
               <div>

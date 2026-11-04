@@ -336,7 +336,7 @@ export default function Navbar() {
                 </button>
 
                 {profileMenuOpen && (
-                  <div className={`absolute right-0 mt-2 w-64 rounded-xl border shadow-xl py-1.5 z-50 text-xs ${
+                  <div className={`absolute right-0 mt-2 w-64 rounded-xl border py-1.5 z-50 text-xs ${
                     isDarkTheme ? 'bg-[#161b22] border-zinc-800 text-zinc-200' : 'bg-white border-slate-200 text-slate-800'
                   }`}>
                     <div className={`px-3.5 py-2.5 border-b ${isDarkTheme ? 'border-zinc-800' : 'border-slate-100'}`}>

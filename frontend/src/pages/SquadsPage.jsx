@@ -145,49 +145,29 @@ export default function SquadsPage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#050608] text-zinc-100 font-sans antialiased selection:bg-white/20 selection:text-white p-4 sm:p-6 lg:p-8 space-y-6 relative">
-      {/* Subtle specular ambient sheen */}
-      <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.03),transparent_60%)]" />
+    <div className="w-full min-h-screen bg-[#0b0b0d] text-zinc-100 font-sans antialiased selection:bg-white/20 selection:text-white p-4 sm:p-6 lg:p-8 space-y-6 relative">
 
-      {/* Header Bar */}
-      <div className="p-6 sm:p-7 rounded-3xl border border-white/[0.12] bg-[#0c0d12]/90 backdrop-blur-xl relative overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8),inset_0_1px_0_0_rgba(255,255,255,0.08)]">
-        <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
-
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="text-[10px] font-mono uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 text-indigo-400">
-                Dynamic Capacity Dispatch
-              </span>
-              <span className="text-zinc-600">•</span>
-              <span className="text-xs font-mono text-zinc-400">
-                {sortedSquads.length} Active Field Squads
-              </span>
-            </div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-white">
-              Maintenance Squads &amp; Dispatch Balancer
-            </h1>
-            <p className="text-xs text-zinc-400 mt-1 max-w-2xl">
-              Ranked dynamically by severity stress. Inspect backlog bottlenecks, monitor overdue SLA items, and rebalance dispatch queues across campus trades.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={loadData}
-              disabled={loading}
-              className="px-4 py-2.5 rounded-xl border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 hover:text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
-            >
-              <RefreshCw size={14} className={loading ? 'animate-spin text-white' : ''} />
-              <span>{loading ? 'Refreshing...' : 'Refresh Queues'}</span>
-            </button>
-          </div>
+      {/* Page header */}
+      <header className="-mx-4 -mt-4 sm:-mx-6 sm:-mt-6 lg:-mx-8 lg:-mt-8 flex h-14 items-center justify-between gap-4 border-b border-white/[0.07] px-4 sm:px-6 lg:px-8">
+        <div className="flex min-w-0 items-center gap-3">
+          <h1 className="text-[15px] font-semibold tracking-tight">Squads</h1>
+          <span className="hidden sm:inline text-xs text-zinc-500">
+            {sortedSquads.length} field squads, ranked by workload stress
+          </span>
         </div>
-      </div>
+        <button
+          type="button"
+          onClick={loadData}
+          disabled={loading}
+          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/[0.09] px-2.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.05] disabled:opacity-60 cursor-pointer"
+        >
+          <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
+          {loading ? 'Refreshing' : 'Refresh'}
+        </button>
+      </header>
 
       {toastMsg && (
-        <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-xs font-bold text-emerald-300 flex items-center justify-between shadow-xl animate-fade-in">
+        <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-xs font-bold text-emerald-300 flex items-center justify-between animate-fade-in">
           <div className="flex items-center gap-2">
             <CheckCircle2 size={16} className="text-emerald-400" />
             <span>{toastMsg}</span>
@@ -199,14 +179,14 @@ export default function SquadsPage() {
       )}
 
       {error && (
-        <div className="p-4 rounded-xl border border-rose-800/80 bg-rose-950/60 text-xs font-semibold text-rose-300 flex items-center gap-2 shadow-xl">
+        <div className="p-4 rounded-xl border border-rose-800/80 bg-rose-950/60 text-xs font-semibold text-rose-300 flex items-center gap-2">
           <AlertTriangle size={16} className="text-rose-400 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {/* Legend / Ranking Banner */}
-      <div className="p-4 rounded-2xl border border-white/[0.12] bg-[#0c0d12]/90 backdrop-blur-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-[0_16px_40px_rgba(0,0,0,0.6),inset_0_1px_0_0_rgba(255,255,255,0.08)]">
+      <div className="p-4 rounded-lg border border-white/[0.12] bg-[#111113]/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2">
           <span className="text-white font-mono font-bold">SORT ORDER:</span>
           <span className="text-zinc-300">
@@ -238,7 +218,7 @@ export default function SquadsPage() {
           return (
             <div
               key={squad.team_id}
-              className="rounded-2xl border border-white/[0.12] bg-[#0c0d12]/90 backdrop-blur-xl hover:border-white/[0.2] transition-all overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,0.6),inset_0_1px_0_0_rgba(255,255,255,0.08)]"
+              className="rounded-lg border border-white/[0.12] bg-[#111113]/90 hover:border-white/[0.2] transition-all overflow-hidden"
             >
               {/* Squad Line Row Header */}
               <div
@@ -246,7 +226,7 @@ export default function SquadsPage() {
                 onClick={() => setExpandedTeamId(isExpanded ? null : squad.team_id)}
               >
                 <div className="flex items-center gap-4 min-w-[260px]">
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 border border-white/[0.08] bg-[#050608]">
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 border border-white/[0.08] bg-[#0b0b0d]">
                     {CAMPUS_DEPT_ICONS[squad.department_name] || '🛠️'}
                   </div>
                   <div>
@@ -306,7 +286,7 @@ export default function SquadsPage() {
                   </div>
 
                   {/* Total Active Queue Depth */}
-                  <div className="px-3.5 py-1.5 rounded-xl border border-white/[0.08] bg-[#050608] text-xs font-mono font-bold flex items-center gap-2 text-white">
+                  <div className="px-3.5 py-1.5 rounded-xl border border-white/[0.08] bg-[#0b0b0d] text-xs font-mono font-bold flex items-center gap-2 text-white">
                     <span className="text-zinc-400">Active Queue:</span>
                     <span className="text-sm font-black text-white">{squad.totalActive}</span>
                   </div>
@@ -315,7 +295,7 @@ export default function SquadsPage() {
                     type="button"
                     className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition-all flex items-center gap-1 shrink-0 ${
                       isExpanded
-                        ? 'bg-indigo-600/20 text-indigo-300 border-indigo-500/40 shadow-[inset_0_1px_0_0_rgba(129,140,248,0.2)]'
+                        ? 'bg-indigo-600/20 text-indigo-300 border-indigo-500/40'
                         : 'border-white/[0.1] bg-white/[0.04] hover:border-indigo-500/30 hover:bg-indigo-500/10 text-zinc-300 hover:text-indigo-200'
                     }`}
                   >
@@ -327,7 +307,7 @@ export default function SquadsPage() {
 
               {/* Expanded Tickets Drawer */}
               {isExpanded && (
-                <div className="p-5 border-t border-white/[0.08] space-y-4 bg-[#050608] animate-fade-in">
+                <div className="p-5 border-t border-white/[0.08] space-y-4 bg-[#0b0b0d] animate-fade-in">
                   <div className="flex items-center justify-between">
                     <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-400">
                       Active Work Orders Assigned to {squad.team_name} ({squad.activeTickets.length})
@@ -338,7 +318,7 @@ export default function SquadsPage() {
                   </div>
 
                   {squad.activeTickets.length === 0 ? (
-                    <div className="text-center py-8 rounded-xl border border-white/[0.06] bg-[#0c0d12] text-xs text-zinc-400">
+                    <div className="text-center py-8 rounded-xl border border-white/[0.06] bg-[#111113] text-xs text-zinc-400">
                       🎉 No active bottlenecks or pending work orders assigned to this squad.
                     </div>
                   ) : (
@@ -354,7 +334,7 @@ export default function SquadsPage() {
                             className={`p-4 rounded-xl border flex flex-col justify-between gap-3 transition-colors ${
                               isOverdue
                                 ? 'bg-rose-500/10 border-rose-500/30 text-rose-300'
-                                : 'bg-[#0c0d12] border-white/[0.1] text-zinc-200'
+                                : 'bg-[#111113] border-white/[0.1] text-zinc-200'
                             }`}
                           >
                             <div className="space-y-1.5">

@@ -442,7 +442,7 @@ export default function ActivityAuditLog({
     : displayEntries.slice(0, 3);
 
   return (
-    <div className="rounded-2xl border border-white/[0.08] bg-[#07080c] p-4 sm:p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.03)] space-y-3.5">
+    <div className="rounded-lg border border-white/[0.08] bg-[#07080c] p-4 sm:p-5 space-y-3.5">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
         <div className="flex items-center gap-2">

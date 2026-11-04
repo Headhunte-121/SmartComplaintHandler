@@ -435,7 +435,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
   const yMax = yAxisTicks[0];
 
   return (
-    <div className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-7 space-y-4 max-w-[1720px] mx-auto animate-fade-in">
+    <div className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-7 space-y-4 animate-fade-in">
           {/* Notifications */}
           {toastMsg && (
             <div className="flex items-center justify-between gap-4 rounded-xl border border-white/20 bg-white/[0.08] px-4 py-3 text-xs font-medium text-white animate-fade-in">
@@ -454,576 +454,188 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
             </div>
           )}
 
-          {/* ========================================================================= */}
-          {/* ROLE-DISTINGUISHED INSTITUTIONAL COMMAND HEADER */}
-          {/* ========================================================================= */}
-          <section
-            className="p-5 sm:p-6 rounded-3xl border border-white/[0.08] bg-[#0c0e15]/95 relative overflow-hidden backdrop-blur-xl transition-all shadow-[0_20px_50px_rgba(0,0,0,0.8),inset_0_1px_0_0_rgba(255,255,255,0.06)]"
-          >
-            {/* Top specular glow rim matching theme */}
-            <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-white/[0.1] to-transparent pointer-events-none" />
-
-            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-              {/* Left Identity Pod */}
-              <div className="flex items-start sm:items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 text-2xl shadow-inner border border-white/[0.08] bg-white/[0.03] text-[#ff5722]">
-                  {isSuperAdminMode ? <ShieldCheck size={28} /> : <LayoutDashboard size={28} />}
-                </div>
-
-                <div className="space-y-1.5 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase border border-white/[0.1] bg-white/[0.04] text-zinc-300">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#ff5722]" />
-                      <span>
-                        {isSuperAdminMode
-                          ? 'Directorate Console'
-                          : 'Facilities Operations Desk'}
-                      </span>
-                    </span>
-                  </div>
-
-                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-white">
-                    {isSuperAdminMode
-                      ? 'Directorate Command Center'
-                      : 'Campus Operations & Incident Dispatch'}
-                  </h1>
-
-                  <p className="text-xs text-zinc-400 max-w-2xl leading-relaxed">
-                    {isSuperAdminMode
-                      ? 'Executive governance across campus maintenance trades, squad workloads, and verified grievance resolution.'
-                      : 'Real-time operational triage, automated work order dispatching, and rapid response monitoring.'}
-                  </p>
-
-                  {/* Scope badges */}
-                  <div className="pt-1 flex flex-wrap items-center gap-2 text-xs">
-                    <span className="px-2.5 py-0.5 rounded-lg border border-white/[0.1] bg-white/[0.04] font-mono font-bold text-[11px] text-zinc-200">
-                      {isSuperAdminMode ? 'Super Administrator' : 'Operations Administrator'}
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-lg border border-white/[0.08] bg-white/[0.02] font-mono text-[11px] text-zinc-400">
-                      17 Campus Buildings
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-lg border border-white/[0.08] bg-white/[0.02] font-mono text-[11px] text-zinc-400">
-                      6 Maintenance Trades
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Action Matrix */}
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                {isSuperAdminMode ? (
-                  <>
-                    <Link
-                      to="/superadmin/staff"
-                      className="px-4 py-2.5 rounded-xl bg-[#ff5722] hover:bg-[#f4511e] text-white font-semibold text-xs shadow-sm transition-all inline-flex items-center gap-2 cursor-pointer"
-                    >
-                      <UsersRound size={14} />
-                      <span>Staff Directory & RBAC</span>
-                    </Link>
-                    <Link
-                      to="/squads"
-                      className="px-3.5 py-2.5 rounded-xl border border-white/[0.08] bg-white/[0.04] hover:bg-white/[0.08] text-zinc-200 hover:text-white font-semibold text-xs shadow-xs transition-all inline-flex items-center gap-2 cursor-pointer"
-                    >
-                      <Users size={14} />
-                      <span>Squads Balancer</span>
-                    </Link>
-                  </>
-                ) : (
-                  <>
-                    <Link
-                      to="/submit"
-                      className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs shadow-[0_2px_14px_rgba(59,130,246,0.25)] border border-blue-400/30 transition-all inline-flex items-center gap-2 cursor-pointer"
-                    >
-                      <Plus size={14} />
-                      <span>+ Rapid Work Order</span>
-                    </Link>
-                    <Link
-                      to="/squads"
-                      className="px-3.5 py-2.5 rounded-xl border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 hover:text-white font-bold text-xs shadow-xs transition-all inline-flex items-center gap-2 cursor-pointer"
-                    >
-                      <Users size={14} />
-                      <span>Dispatch Balancer</span>
-                    </Link>
-                  </>
-                )}
-                <button
-                  type="button"
-                  onClick={loadData}
-                  className="p-2.5 rounded-xl border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 hover:text-white transition-all cursor-pointer shadow-xs"
-                  title="Refresh Live Telemetry"
-                >
-                  <RefreshCw size={14} className={loading ? 'animate-spin text-white' : ''} />
-                </button>
-              </div>
+          {/* Page header */}
+          <header className="-mx-4 sm:-mx-6 lg:-mx-7 -mt-5 mb-0 flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-2 sm:px-6 lg:px-7">
+            <div className="flex min-w-0 items-center gap-3">
+              <h1 className="text-[15px] font-semibold tracking-tight">
+                {isSuperAdminMode ? 'Directorate' : 'Operations'}
+              </h1>
+              <span className="hidden sm:inline text-xs text-zinc-500">
+                {isSuperAdminMode
+                  ? 'Governance across trades, squads and resolution'
+                  : 'Live triage, dispatch and SLA monitoring'}
+              </span>
             </div>
+            <div className="flex items-center gap-2">
+              {isSuperAdminMode ? (
+                <>
+                  <Link to="/superadmin/staff" className="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/[0.09] px-2.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.05]">
+                    <UsersRound size={13} /> Staff and roles
+                  </Link>
+                  <Link to="/squads" className="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/[0.09] px-2.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.05]">
+                    <Users size={13} /> Squads
+                  </Link>
+                </>
+              ) : (
+                <Link to="/squads" className="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/[0.09] px-2.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.05]">
+                  <Users size={13} /> Dispatch balancer
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={loadData}
+                className="h-8 w-8 rounded-md border border-white/[0.09] text-zinc-400 hover:bg-white/[0.05] hover:text-white flex items-center justify-center cursor-pointer"
+                title="Refresh"
+              >
+                <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
+              </button>
+              <Link to="/submit" className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#5e6ad2] px-3 text-xs font-semibold text-white hover:bg-[#6e79e0]">
+                <Plus size={13} /> New work order
+              </Link>
+            </div>
+          </header>
 
-            {/* Directorate Exclusive: 6-Trade Active Health Strip */}
-            {isSuperAdminMode && (
-              <div className="mt-4 pt-4 border-t border-white/[0.08] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-                {[
-                  { name: 'Electrical', Icon: Zap },
-                  { name: 'Plumbing', Icon: Droplet },
-                  { name: 'Sanitation', Icon: Sparkles },
-                  { name: 'Carpentry', Icon: Hammer },
-                  { name: 'IT Support', Icon: Wifi },
-                  { name: 'Administration', Icon: Building2 },
-                ].map((trade) => {
-                  const count = tickets.filter(
-                    (t) =>
-                      !['RESOLVED', 'CLOSED'].includes(t.status) &&
-                      (t.department_name || '').toLowerCase().includes(trade.name.toLowerCase().slice(0, 4))
-                  ).length;
-                  return (
-                    <div
-                      key={trade.name}
-                      className="p-2 rounded-xl border border-white/[0.06] bg-[#050608]/70 flex items-center justify-between text-xs"
+          {/* Directorate trade strip */}
+          {isSuperAdminMode && (
+            <div className="-mx-4 sm:-mx-6 lg:-mx-7 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-x divide-y lg:divide-y-0 divide-white/[0.06] border-b border-white/[0.07]">
+              {[
+                { name: 'Electrical', Icon: Zap },
+                { name: 'Plumbing', Icon: Droplet },
+                { name: 'Sanitation', Icon: Sparkles },
+                { name: 'Carpentry', Icon: Hammer },
+                { name: 'IT Support', Icon: Wifi },
+                { name: 'Administration', Icon: Building2 },
+              ].map((trade) => {
+                const count = tickets.filter(
+                  (t) =>
+                    !['RESOLVED', 'CLOSED'].includes(t.status) &&
+                    (t.department_name || '').toLowerCase().includes(trade.name.toLowerCase().slice(0, 4))
+                ).length;
+                return (
+                  <div key={trade.name} className="flex items-center justify-between px-4 py-2.5 text-xs sm:px-6 lg:px-5">
+                    <span className="flex items-center gap-2 truncate text-zinc-400">
+                      <trade.Icon size={13} className="shrink-0" />
+                      {trade.name}
+                    </span>
+                    <span className={`font-medium tabular-nums ${count > 0 ? 'text-white' : 'text-zinc-600'}`}>{count}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Metric strip */}
+          <section className="-mx-4 sm:-mx-6 lg:-mx-7 grid grid-cols-2 divide-x divide-white/[0.07] border-b border-white/[0.07] xl:grid-cols-4">
+            {[
+              { label: 'Now serving', value: metrics.active, hint: 'Across all campus buildings', Icon: Users, tone: '' },
+              {
+                label: 'Active alerts',
+                value: metrics.critical,
+                hint: metrics.critical > 0 ? `${metrics.critical} emergency hazards` : 'All clear',
+                Icon: metrics.critical > 0 ? AlertTriangle : CheckCircle2,
+                tone: metrics.critical > 0 ? 'text-rose-300' : '',
+              },
+              {
+                label: 'Squads',
+                value: squads.length || 8,
+                hint: `${squads.filter((s) => s.assigned_technicians > 0).length || squads.length || 8} online`,
+                Icon: Radio,
+                tone: '',
+              },
+              {
+                label: 'Escalated',
+                value: metrics.escalated,
+                hint: metrics.escalated ? 'Awaiting a decision' : 'Everything within SLA',
+                Icon: ClipboardList,
+                tone: metrics.escalated > 0 ? 'text-amber-300' : '',
+              },
+            ].map(({ label, value, hint, Icon, tone }) => (
+              <article key={label} className="px-4 py-4 sm:px-6 lg:px-7">
+                <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+                  {label}
+                  <Icon size={14} className="text-zinc-600" />
+                </div>
+                <div className={`mt-1.5 text-3xl font-semibold tracking-tight tabular-nums ${tone}`}>{value}</div>
+                <p className="mt-0.5 text-xs text-zinc-500">{hint}</p>
+              </article>
+            ))}
+          </section>
+
+          <div className="h-1" />
+
+          {/* Insights */}
+          <section className="grid gap-4 lg:grid-cols-3">
+            <div className="rounded-lg border border-white/[0.07] bg-[#111113] p-5 lg:col-span-2">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-[13px] font-semibold">Request volume</h2>
+                  <p className="mt-0.5 text-xs text-zinc-500">
+                    {volumeMode === 'daily' ? 'Tickets filed in the past 7 days' : 'Tickets filed today by time of day'}
+                  </p>
+                </div>
+                <div className="flex rounded-md border border-white/[0.08] p-0.5 text-xs">
+                  {['daily', 'hourly'].map((m) => (
+                    <button
+                      key={m}
+                      onClick={() => setVolumeMode(m)}
+                      className={`rounded px-2.5 py-1 font-medium capitalize cursor-pointer ${
+                        volumeMode === m ? 'bg-white/[0.09] text-white' : 'text-zinc-500 hover:text-zinc-200'
+                      }`}
                     >
-                      <span className="flex items-center gap-1.5 text-zinc-300 truncate">
-                        <trade.Icon size={13} className="text-zinc-400 shrink-0" />
-                        <span className="text-[11px] font-semibold truncate">{trade.name}</span>
-                      </span>
-                      <span
-                        className={`font-mono text-[10px] font-bold px-1.5 py-0.2 rounded-md ${
-                          count > 0 ? 'bg-[#ff5a36]/15 text-[#ff7a5c] border border-[#ff5a36]/25' : 'text-zinc-500'
-                        }`}
-                      >
-                        {count} active
-                      </span>
+                      {m}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="mt-6 flex h-44 items-end gap-2">
+                {volumeData.map((d, idx) => {
+                  const pct = maxVolume > 0 ? Math.max((d.total / maxVolume) * 100, d.total ? 6 : 0) : 0;
+                  const isLast = idx === volumeData.length - 1;
+                  return (
+                    <div key={d.key || d.label || idx} className="group flex h-full flex-1 flex-col justify-end items-center gap-2">
+                      <span className="text-[11px] tabular-nums text-zinc-500 opacity-0 group-hover:opacity-100">{d.total}</span>
+                      <div className="flex w-full flex-1 items-end">
+                        <div
+                          className={`w-full rounded-sm ${isLast ? 'bg-[#5e6ad2]' : 'bg-white/[0.14] group-hover:bg-white/[0.22]'}`}
+                          style={{ height: `${pct}%` }}
+                        />
+                      </div>
+                      <span className={`text-[11px] ${isLast ? 'text-zinc-200' : 'text-zinc-500'}`}>{d.label}</span>
                     </div>
                   );
                 })}
               </div>
-            )}
-          </section>
-
-          {/* ========================================================================= */}
-          {/* ROW 1: TOP 4 KPI CARDS (Clean, Architectural, Restrained) */}
-          {/* ========================================================================= */}
-          <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-            {/* Card 1: Now Serving */}
-            <article className="rounded-2xl border border-white/[0.08] bg-[#14161f]/90 hover:border-white/[0.14] transition-all backdrop-blur-xl p-4 sm:p-5 flex flex-col justify-between min-h-[110px] shadow-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-zinc-400">Now Serving</span>
-                <div className="w-8 h-8 rounded-lg border border-white/[0.08] bg-white/[0.03] text-zinc-300 flex items-center justify-center">
-                  <Users size={15} />
-                </div>
-              </div>
-              <div className="mt-2">
-                <span className="text-2xl font-bold tracking-tight text-white font-mono">{metrics.active}</span>
-                <p className="text-[11px] text-zinc-400 mt-1 leading-normal">Across all campus buildings</p>
-              </div>
-            </article>
-
-            {/* Card 2: Active Alerts */}
-            <article className={`rounded-2xl border transition-all backdrop-blur-xl p-4 sm:p-5 flex flex-col justify-between min-h-[110px] shadow-sm ${
-              metrics.critical > 0
-                ? 'border-rose-500/30 bg-rose-950/20'
-                : 'border-white/[0.08] bg-[#14161f]/90 hover:border-white/[0.14]'
-            }`}>
-              <div className="flex items-center justify-between">
-                <span className={`text-xs font-medium ${metrics.critical > 0 ? 'text-rose-300 font-semibold' : 'text-zinc-400'}`}>
-                  Active Alerts
-                </span>
-                <div className={`w-8 h-8 rounded-lg border flex items-center justify-center ${
-                  metrics.critical > 0
-                    ? 'border-rose-500/30 bg-rose-500/15 text-rose-400'
-                    : 'border-white/[0.08] bg-white/[0.03] text-zinc-400'
-                }`}>
-                  {metrics.critical > 0 ? <AlertTriangle size={15} /> : <CheckCircle2 size={15} />}
-                </div>
-              </div>
-              <div className="mt-2">
-                <span className={`text-2xl font-bold tracking-tight font-mono ${metrics.critical > 0 ? 'text-rose-300' : 'text-white'}`}>
-                  {metrics.critical}
-                </span>
-                <p className="text-[11px] text-zinc-400 mt-1 leading-normal">
-                  {metrics.critical > 0 ? `${metrics.critical} emergency hazards` : 'All clear · 0 emergencies'}
-                </p>
-              </div>
-            </article>
-
-            {/* Card 3: Sensors & Active Squads */}
-            <article className="rounded-2xl border border-white/[0.08] bg-[#14161f]/90 hover:border-white/[0.14] transition-all backdrop-blur-xl p-4 sm:p-5 flex flex-col justify-between min-h-[110px] shadow-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-zinc-400">Sensors &amp; Squads</span>
-                <div className="w-8 h-8 rounded-lg border border-white/[0.08] bg-white/[0.03] text-zinc-300 flex items-center justify-center">
-                  <Radio size={15} />
-                </div>
-              </div>
-              <div className="mt-2">
-                <span className="text-2xl font-bold tracking-tight text-white font-mono">{squads.length || 8}</span>
-                <p className="text-[11px] text-zinc-400 mt-1 leading-normal">
-                  {squads.filter((s) => s.assigned_technicians > 0).length || squads.length || 8} active teams online
-                </p>
-              </div>
-            </article>
-
-            {/* Card 4: Incident Governance */}
-            <article className="rounded-2xl border border-white/[0.08] bg-[#14161f]/90 hover:border-white/[0.14] transition-all backdrop-blur-xl p-4 sm:p-5 flex flex-col justify-between min-h-[110px] shadow-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-zinc-400">Open Incidents</span>
-                <div className="w-8 h-8 rounded-lg border border-white/[0.08] bg-white/[0.03] text-zinc-300 flex items-center justify-center">
-                  <ClipboardList size={15} />
-                </div>
-              </div>
-              <div className="mt-2">
-                <span className="text-2xl font-bold tracking-tight text-white font-mono">{metrics.escalated}</span>
-                <p className="text-[11px] text-zinc-400 mt-1 leading-normal">
-                  {metrics.escalated ? `${metrics.escalated} escalated for decision` : 'All requests within SLA'}
-                </p>
-              </div>
-            </article>
-          </section>
-
-          {/* ROW 2: MIDDLE SPLIT (Left: Request Volume | Right: Directorate Overview & Resolution) */}
-          {/* ========================================================================= */}
-          <section className="grid gap-4 lg:grid-cols-12">
-            {/* LEFT COLUMN: Request Volume Chart (lg:col-span-6) */}
-            <div className="lg:col-span-6">
-              {/* Stacked Traffic Volume Chart - Real Daily Telemetry */}
-              <div className="rounded-2xl border border-white/[0.08] bg-[#14161f]/90 hover:border-white/[0.14] transition-all backdrop-blur-xl p-5 relative overflow-hidden h-full flex flex-col justify-between shadow-sm">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <div>
-                    <h3 className="text-xs font-bold text-white tracking-tight">Request Volume</h3>
-                    <p className="text-[11px] text-zinc-400">
-                      {selectedBuildingId
-                        ? `Intake for ${buildings.find((x) => x.id === selectedBuildingId)?.shortName || 'selected building'}`
-                        : volumeMode === 'daily'
-                        ? 'Department intake across the past 7 days'
-                        : 'Department distribution across 24-hour cycle'}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="flex items-center rounded-lg bg-white/[0.05] border border-white/10 p-0.5 text-[10px]">
-                      <button
-                        type="button"
-                        onClick={() => setVolumeMode('daily')}
-                        className={`px-2 py-0.5 rounded-md font-semibold transition cursor-pointer ${
-                          volumeMode === 'daily'
-                            ? 'bg-white text-black font-bold shadow-xs'
-                            : 'text-zinc-400 hover:text-white'
-                        }`}
-                      >
-                        Daily
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setVolumeMode('hourly')}
-                        className={`px-2 py-0.5 rounded-md font-semibold transition cursor-pointer ${
-                          volumeMode === 'hourly'
-                            ? 'bg-white text-black font-bold shadow-xs'
-                            : 'text-zinc-400 hover:text-white'
-                        }`}
-                      >
-                        Hourly
-                      </button>
-                    </div>
-                    <span className="rounded-md bg-white/[0.05] border border-white/10 px-2 py-0.5 text-[10px] font-mono text-zinc-400">
-                      {volumeMode === 'daily' ? '7-Day telemetry' : '24-Hour cycle'} ({tickets.length} total)
-                    </span>
-                  </div>
-                </div>
-
-                {/* Stacked Bar Chart with Left Y-Axis and Dashed Gridlines */}
-                <div className="relative pt-2">
-                  {/* Grid Area with Left Y-Axis */}
-                  <div className="flex">
-                    {/* Left Y-Axis Labels (Dynamic Real Scale) */}
-                    <div className="flex flex-col justify-between h-52 pr-2.5 text-right font-mono text-[9px] text-zinc-400 select-none pb-5">
-                      {yAxisTicks.map((tick, i) => (
-                        <span key={i}>{tick}</span>
-                      ))}
-                    </div>
-
-                    {/* Chart Canvas with Dashed Horizontal Gridlines */}
-                    <div className="relative flex-1 h-52">
-                      {/* Horizontal Dashed Gridlines */}
-                      <div className="absolute inset-x-0 top-0 border-b border-dashed border-white/[0.08]" />
-                      <div className="absolute inset-x-0 top-1/4 border-b border-dashed border-white/[0.08]" />
-                      <div className="absolute inset-x-0 top-2/4 border-b border-dashed border-white/[0.08]" />
-                      <div className="absolute inset-x-0 top-3/4 border-b border-dashed border-white/[0.08]" />
-                      <div className="absolute inset-x-0 bottom-5 border-b border-white/[0.12]" />
-
-                      {/* Real Stacked Bars (Vaulto Architecture: Capsule Wells with Glowing Orange Peak) */}
-                      <div className="absolute inset-0 bottom-5 flex items-end justify-between px-2 gap-2 sm:gap-3">
-                        {volumeData.map((d, idx) => {
-                          const isToday = volumeMode === 'daily' && (d.label === 'Today' || idx === volumeData.length - 1);
-                          const isCurrent = volumeMode === 'hourly' ? d.isCurrent : isToday;
-                          const barHeightPercent = yMax > 0 && d.total > 0 ? (d.total / yMax) * 100 : 0;
-
-                          return (
-                            <div key={d.key} className="flex-1 flex flex-col items-center h-full justify-end group relative">
-                              {/* Capsule Well Track (Vaulto Style) */}
-                              <div className={`w-full max-w-[34px] h-full rounded-xl bg-[#161720] border p-1 flex flex-col justify-end transition-all duration-300 ${
-                                isCurrent
-                                  ? 'border-white/[0.12] bg-[#161822]'
-                                  : 'border-white/[0.04] group-hover:border-white/[0.12] group-hover:bg-[#1c1e28]'
-                              }`}>
-                                {d.total > 0 ? (
-                                  <div
-                                    style={{ height: `${Math.max(14, barHeightPercent)}%` }}
-                                    className={`w-full flex flex-col rounded-lg overflow-hidden transition-all duration-300 shadow-md group-hover:scale-[1.02] ${
-                                      isCurrent ? 'ring-1 ring-[#ff5722]/50' : ''
-                                    }`}
-                                  >
-                                    {/* Stacked Department Breakdown */}
-                                    {d.general > 0 && <div style={{ flexGrow: d.general }} className="w-full bg-[#64748b] min-h-[2px]" title={`General: ${d.general}`} />}
-                                    {d.electrical > 0 && <div style={{ flexGrow: d.electrical }} className="w-full bg-[#ff5a36] min-h-[2px]" title={`Electrical: ${d.electrical}`} />}
-                                    {d.plumbing > 0 && <div style={{ flexGrow: d.plumbing }} className="w-full bg-[#f97316] min-h-[2px]" title={`Plumbing: ${d.plumbing}`} />}
-                                    {d.sanitation > 0 && <div style={{ flexGrow: d.sanitation }} className="w-full bg-[#10b981] min-h-[2px]" title={`Sanitation: ${d.sanitation}`} />}
-                                    {d.it > 0 && <div style={{ flexGrow: d.it }} className="w-full bg-[#3b82f6] min-h-[2px]" title={`IT Support: ${d.it}`} />}
-                                  </div>
-                                ) : (
-                                  /* Empty day track fill with glowing accent if current */
-                                  <div
-                                    className={`w-full h-2 rounded-full transition-all ${
-                                      isCurrent
-                                        ? 'bg-[#ff5722]'
-                                        : 'bg-white/[0.08]'
-                                    }`}
-                                  />
-                                )}
-                              </div>
-
-                              {/* Hover Tooltip */}
-                              <div className="absolute -top-11 left-1/2 -translate-x-1/2 hidden group-hover:flex flex-col items-center z-30 pointer-events-none">
-                                <span className="rounded-lg bg-[#0e0f14] border border-white/[0.12] px-2.5 py-1 text-[10px] font-mono text-white shadow-xl whitespace-nowrap flex items-center gap-1.5">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-[#ff5a36]" />
-                                  <span>{d.fullDate}: {d.total} {d.total === 1 ? 'Req' : 'Reqs'}</span>
-                                </span>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      {/* X-Axis Labels (Vaulto Glowing Dot for Today / Current Hour) */}
-                      <div className="absolute inset-x-0 bottom-0 flex justify-between px-2">
-                        {volumeData.map((d) => {
-                          const isHighlight = volumeMode === 'daily' ? d.label === 'Today' : d.isCurrent;
-                          return (
-                            <span key={d.key} className={`flex-1 text-center font-mono text-[9px] flex items-center justify-center gap-1 ${
-                              isHighlight ? 'text-white font-bold' : 'text-zinc-400'
-                            }`}>
-                              {isHighlight && <span className="w-1.5 h-1.5 rounded-full bg-[#ff5722]" />}
-                              <span>{d.label}</span>
-                            </span>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Chart Legend */}
-                  <div className="mt-3 flex flex-wrap items-center justify-center gap-3.5 text-[10px] text-zinc-400 border-t border-white/[0.05] pt-2.5">
-                    <span className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-xs bg-[#3b82f6]" /> IT
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-xs bg-[#10b981]" /> Sanitation
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-xs bg-[#f97316]" /> Plumbing
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-xs bg-[#ff5a36]" /> Electrical
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-xs bg-[#64748b]" /> General
-                    </span>
-                  </div>
-                </div>
-              </div>
             </div>
 
-            {/* RIGHT COLUMN: Directorate Overview & Resolution Rate (lg:col-span-6) */}
-            <div className="space-y-4 lg:col-span-6">
-              {/* Overview & Circular Donut Gauge Card */}
-              <div className="rounded-2xl border border-white/[0.08] bg-[#14161f]/90 hover:border-white/[0.14] transition-all backdrop-blur-xl p-5 relative overflow-hidden shadow-sm">
-                <div className="grid gap-5 md:grid-cols-[1fr_210px]">
-                  {/* Left: Overview details + 4 mini stat boxes */}
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#ff5a36]">
-                        {isSuperAdminMode ? 'Directorate Overview' : 'Operations Overview'}
-                      </span>
-                      <button
-                        onClick={loadData}
-                        disabled={loading}
-                        className="text-zinc-400 hover:text-white transition cursor-pointer"
-                        title="Refresh telemetry"
-                      >
-                        <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
-                      </button>
-                    </div>
-                    <h2 className="text-base font-bold text-white tracking-tight">
-                      IIIT Naya Raipur Public Works
-                    </h2>
-                    <p className="text-xs text-zinc-400 mt-0.5">
-                      facilities@iiitnr.edu.in · Sector 24, Atal Nagar
-                    </p>
-
-                    {/* 4 Mini Stat Boxes */}
-                    <div className="mt-4 grid grid-cols-2 gap-2.5">
-                      <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-2.5">
-                        <div className="flex items-center gap-1.5 text-zinc-400 text-[10px]">
-                          <Users size={12} className="text-blue-400" />
-                          <span>Logged Today</span>
-                        </div>
-                        <p className="mt-1 text-sm font-bold text-white">{metrics.loggedToday}</p>
-                      </div>
-
-                      <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-2.5">
-                        <div className="flex items-center gap-1.5 text-zinc-400 text-[10px]">
-                          <BarChart3 size={12} className="text-indigo-400" />
-                          <span>Working Now</span>
-                        </div>
-                        <p className="mt-1 text-sm font-bold text-white">{metrics.progress}</p>
-                      </div>
-
-                      <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-2.5">
-                        <div className="flex items-center gap-1.5 text-zinc-400 text-[10px]">
-                          <LineChart size={12} className="text-emerald-400" />
-                          <span>SLA On-Track</span>
-                        </div>
-                        <p className="mt-1 text-sm font-bold text-emerald-300">{metrics.healthScore}%</p>
-                      </div>
-
-                      <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-2.5">
-                        <div className="flex items-center gap-1.5 text-zinc-400 text-[10px]">
-                          <Building2 size={12} className="text-purple-400" />
-                          <span>Campus Assets</span>
-                        </div>
-                        <p className="mt-1 text-sm font-bold text-white">{buildings.length} Zones</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Right: Multi-Segmented Radial Donut Gauge */}
-                  <div className="flex flex-col items-center justify-center border-t border-white/[0.06] pt-4 md:border-t-0 md:border-l md:pl-5">
-                    <p className="text-xs font-semibold text-zinc-300 mb-2">Facility Utilization</p>
-                    <div className="relative h-28 w-28">
-                      <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90 overflow-visible">
-                        <defs>
-                          <linearGradient id="vDonutGrad" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stopColor="#ff7a5c" />
-                            <stop offset="100%" stopColor="#f0441d" />
-                          </linearGradient>
-                        </defs>
-                        {/* Background track */}
-                        <circle cx="50" cy="50" r="38" fill="none" stroke="#1c1e27" strokeWidth="9" />
-                        {/* Glowing Orange Progress arc */}
-                        <circle
-                          cx="50"
-                          cy="50"
-                          r="38"
-                          fill="none"
-                          stroke="url(#vDonutGrad)"
-                          strokeWidth="9"
-                          strokeDasharray="238.7"
-                          strokeDashoffset={238.7 * (1 - metrics.resolutionRate / 100)}
-                          strokeLinecap="round"
-                          className="transition-all duration-700"
-                        />
-                      </svg>
-                      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                        <span className="text-xl font-black text-white font-mono">{metrics.resolutionRate}%</span>
-                        <span className="text-[9px] uppercase tracking-wider text-zinc-400">Resolved</span>
-                      </div>
-                    </div>
-                    <span className="mt-2 text-[11px] font-medium text-zinc-400">
-                      Target SLA &gt; 90%
-                    </span>
-                  </div>
-                </div>
+            <div className="rounded-lg border border-white/[0.07] bg-[#111113] p-5">
+              <h2 className="text-[13px] font-semibold">Resolution</h2>
+              <p className="mt-0.5 text-xs text-zinc-500">{metrics.resolved} of {metrics.total} tickets resolved</p>
+              <div className="mt-4 text-4xl font-semibold tracking-tight tabular-nums">{metrics.resolutionRate}%</div>
+              <div className="mt-3 flex h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
+                <div className="bg-emerald-400" style={{ width: `${metrics.total ? (metrics.resolved / metrics.total) * 100 : 0}%` }} />
+                <div className="bg-amber-400" style={{ width: `${metrics.total ? (metrics.progress / metrics.total) * 100 : 0}%` }} />
               </div>
-
-              {/* Resolution Status & Workload Proportions */}
-              <div className="rounded-2xl border border-white/[0.08] bg-[#14161f]/90 hover:border-white/[0.14] transition-all backdrop-blur-xl p-5 relative overflow-hidden shadow-sm">
-                <div className="grid gap-5 md:grid-cols-[180px_1fr]">
-                  {/* Left: Resolution Rate */}
-                  <div className="border-b border-white/[0.06] pb-4 md:border-b-0 md:border-r md:pr-5">
-                    <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-400">
-                      Resolution Rate
-                    </span>
-                    <div className="mt-2 text-4xl font-black tracking-tight text-white font-mono">
-                      {metrics.resolutionRate}%
-                    </div>
-                    <p className="mt-1 text-xs text-zinc-400">
-                      {metrics.resolved} of {metrics.total} grievances resolved
-                    </p>
+              <dl className="mt-5 space-y-2.5 text-xs">
+                {[
+                  ['Resolved', metrics.resolved, 'bg-emerald-400'],
+                  ['In progress', metrics.progress, 'bg-amber-400'],
+                  ['Open', Math.max(metrics.active - metrics.progress, 0), 'bg-zinc-500'],
+                  ['Logged today', metrics.loggedToday, 'bg-[#5e6ad2]'],
+                  ['SLA health', `${metrics.healthScore}%`, 'bg-sky-400'],
+                ].map(([label, value, dot]) => (
+                  <div key={label} className="flex items-center justify-between">
+                    <dt className="flex items-center gap-2 text-zinc-400"><span className={`h-1.5 w-1.5 rounded-full ${dot}`} />{label}</dt>
+                    <dd className="font-medium tabular-nums text-zinc-100">{value}</dd>
                   </div>
-
-                  {/* Right: Workload Distribution & 20 Capsule Pills */}
-                  <div className="flex flex-col justify-between">
-                    <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-400">
-                          Workload Distribution
-                        </span>
-                        <div className="flex items-center gap-3 text-xs text-zinc-300">
-                          <span className="flex items-center gap-1.5">
-                            <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.5)]" />
-                            <span>Resolved: {metrics.resolved}</span>
-                          </span>
-                          <span className="flex items-center gap-1.5">
-                            <span className="h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.8)]" />
-                            <span>In Progress: {metrics.progress}</span>
-                          </span>
-                          <span className="flex items-center gap-1.5">
-                            <span className="h-2 w-2 rounded-full bg-blue-500 shadow-[0_0_6px_rgba(59,130,246,0.5)]" />
-                            <span>Queued: {Math.max(0, metrics.total - metrics.resolved - metrics.progress)}</span>
-                          </span>
-                        </div>
-                      </div>
-                      <p className="mt-1 text-xs text-zinc-400">
-                        Proportional queue status across campus maintenance squads.
-                      </p>
-                    </div>
-
-                    {/* The 20 Capsule Pill Segmented Progress Bar */}
-                    <div className="mt-4 flex items-center gap-1.5 py-1">
-                      {Array.from({ length: 20 }).map((_, idx) => {
-                        const total = metrics.total || tickets.length || 0;
-                        const resolvedPills = total > 0 ? Math.round((metrics.resolved / total) * 20) : 0;
-                        const progressPills = total > 0 ? Math.round((metrics.progress / total) * 20) : 0;
-                        const adjustedProgress = (metrics.progress > 0 && progressPills === 0 && resolvedPills < 20) ? 1 : progressPills;
-                        const adjustedResolved = Math.min(resolvedPills, 20 - adjustedProgress);
-
-                        let pillClass = 'bg-white/[0.06] border border-white/[0.04]';
-                        let title = 'Unallocated';
-                        if (total > 0) {
-                          if (idx < adjustedResolved) {
-                            pillClass = 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]';
-                            title = 'Resolved';
-                          } else if (idx < adjustedResolved + adjustedProgress) {
-                            pillClass = 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.6)]';
-                            title = 'In Progress';
-                          } else {
-                            pillClass = 'bg-blue-500/80 shadow-[0_0_6px_rgba(59,130,246,0.4)]';
-                            title = 'Queued';
-                          }
-                        }
-
-                        return (
-                          <div
-                            key={idx}
-                            title={title}
-                            className={`h-8 flex-1 min-w-[6px] max-w-[14px] rounded-full transition-all duration-300 ${pillClass}`}
-                          />
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              </div>
+                ))}
+              </dl>
             </div>
           </section>
 
           {/* ========================================================================= */}
           {/* ROW 3: BOTTOM DATA TABLE (Structures Hotspots & Live Work Queue) */}
           {/* ========================================================================= */}
-          <section className="rounded-2xl border border-white/[0.08] bg-gradient-to-b from-[#1a1c22] to-[#14151a] backdrop-blur-xl shadow-[0_16px_36px_rgba(0,0,0,0.5),inset_0_1px_0_0_rgba(255,255,255,0.07)] p-5 relative overflow-hidden">
+          <section className="rounded-lg border border-white/[0.08] bg-[#111113] p-5 relative overflow-hidden">
             {/* Table Control Header */}
             <div className="flex flex-col gap-4 border-b border-white/[0.08] pb-4 sm:flex-row sm:items-center sm:justify-between">
               {/* Tabs */}
@@ -1032,7 +644,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
                   onClick={() => setActiveTableTab('structures')}
                   className={`rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
                     activeTableTab === 'structures'
-                      ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/35 shadow-[0_0_15px_rgba(99,102,241,0.15)]'
+                      ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/35'
                       : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'
                   }`}
                 >
@@ -1044,7 +656,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
                   onClick={() => setActiveTableTab('queue')}
                   className={`rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
                     activeTableTab === 'queue'
-                      ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/35 shadow-[0_0_15px_rgba(99,102,241,0.15)]'
+                      ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/35'
                       : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'
                   }`}
                 >
@@ -1087,7 +699,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
                     <select
                       value={selectedDept}
                       onChange={(e) => setSelectedDept(e.target.value)}
-                      className="rounded-lg border border-white/[0.09] bg-[#050608] px-2.5 py-1.5 text-xs text-slate-300 outline-none"
+                      className="rounded-lg border border-white/[0.09] bg-[#0b0b0d] px-2.5 py-1.5 text-xs text-slate-300 outline-none"
                     >
                       <option value="">All Teams</option>
                       {DEPARTMENTS.map(([id, name]) => (
@@ -1098,7 +710,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
                     <select
                       value={selectedPriority}
                       onChange={(e) => setSelectedPriority(e.target.value)}
-                      className="rounded-lg border border-white/[0.09] bg-[#050608] px-2.5 py-1.5 text-xs text-slate-300 outline-none"
+                      className="rounded-lg border border-white/[0.09] bg-[#0b0b0d] px-2.5 py-1.5 text-xs text-slate-300 outline-none"
                     >
                       <option value="">Priority</option>
                       {['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'].map((p) => (
@@ -1224,7 +836,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
                       onClick={() => setSelectedStatus(tab.id)}
                       className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                         selectedStatus === tab.id
-                          ? 'bg-indigo-600 text-white font-bold shadow-[0_2px_12px_rgba(99,102,241,0.3)]'
+                          ? 'bg-indigo-600 text-white font-bold'
                           : 'text-slate-400 hover:bg-white/[0.06] hover:text-slate-100'
                       }`}
                     >
@@ -1320,7 +932,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
                               {(ticket.status === 'ASSIGNED' || ticket.status === 'SUBMITTED') && (
                                 <button
                                   onClick={() => handleStartWork(ticket)}
-                                  className="rounded-lg bg-[#ff5722] hover:bg-[#f4511e] text-white font-medium text-xs px-3 py-1.5 shadow-xs transition cursor-pointer"
+                                  className="rounded-lg bg-[#5e6ad2] hover:bg-[#f4511e] text-white font-medium text-xs px-3 py-1.5 shadow-xs transition cursor-pointer"
                                 >
                                   Start
                                 </button>
@@ -1411,7 +1023,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
                     onClick={() => setCurrentPage(i + 1)}
                     className={`rounded-lg px-2.5 py-1 font-bold transition cursor-pointer ${
                       currentPage === i + 1
-                        ? 'bg-white text-black font-bold shadow-[0_2px_12px_rgba(255,255,255,0.15)]'
+                        ? 'bg-white text-black font-bold'
                         : 'border border-white/[0.08] text-slate-400 hover:text-white'
                     }`}
                   >
@@ -1468,7 +1080,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4 animate-fade-in">
           <form
             onSubmit={handleConfirmEscalate}
-            className="w-full max-w-md rounded-3xl border border-white/[0.14] bg-[#0c0d12]/95 backdrop-blur-2xl p-6 shadow-[0_25px_60px_rgba(0,0,0,0.9),inset_0_1px_0_0_rgba(255,255,255,0.1)] text-zinc-100 relative overflow-hidden"
+            className="w-full max-w-md rounded-lg border border-white/[0.14] bg-[#111113]/95 p-6 text-zinc-100 relative overflow-hidden"
           >
             <div className="flex items-start justify-between border-b border-white/[0.08] pb-4">
               <div>
@@ -1503,7 +1115,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
                 value={escalateReason}
                 onChange={(e) => setEscalateReason(e.target.value)}
                 placeholder="State reason for supervisor escalation..."
-                className="w-full rounded-xl border border-white/[0.1] bg-[#050608] p-3 text-xs text-white placeholder:text-slate-600 outline-none focus:border-rose-400/60 focus:ring-2 focus:ring-rose-500/10 resize-none transition min-h-24"
+                className="w-full rounded-xl border border-white/[0.1] bg-[#0b0b0d] p-3 text-xs text-white placeholder:text-slate-600 outline-none focus:border-rose-400/60 focus:ring-2 focus:ring-rose-500/10 resize-none transition min-h-24"
               />
             </div>
             <div className="mt-4 flex items-center justify-end gap-2.5 pt-3 border-t border-white/[0.08]">
@@ -1516,7 +1128,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
               </button>
               <button
                 disabled={escalating || escalateReason.trim().length < 5}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 px-5 py-2 text-xs font-bold text-white shadow-[0_0_20px_rgba(244,63,94,0.3)] transition hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 px-5 py-2 text-xs font-bold text-white transition hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 {escalating ? 'Escalating…' : 'Confirm Escalation'}
               </button>
@@ -1530,7 +1142,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4 animate-fade-in">
           <form
             onSubmit={handleConfirmClearEscalation}
-            className="w-full max-w-lg rounded-3xl border border-white/[0.14] bg-[#0c0d12]/95 backdrop-blur-2xl p-6 shadow-[0_25px_60px_rgba(0,0,0,0.9)] text-zinc-100 space-y-4"
+            className="w-full max-w-lg rounded-lg border border-white/[0.14] bg-[#111113]/95 p-6 text-zinc-100 space-y-4"
           >
             <div className="flex items-start justify-between border-b border-white/[0.08] pb-4">
               <div>
@@ -1584,7 +1196,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
                 value={clearEscalateDirective}
                 onChange={(e) => setClearEscalateDirective(e.target.value)}
                 placeholder="State supervisory resolution (e.g. parts approved from inventory, contractor scheduled)..."
-                className="w-full rounded-xl border border-white/[0.1] bg-[#050608] p-3 text-xs text-white placeholder:text-slate-600 outline-none focus:border-amber-400/60 focus:ring-2 focus:ring-amber-500/10 resize-none transition"
+                className="w-full rounded-xl border border-white/[0.1] bg-[#0b0b0d] p-3 text-xs text-white placeholder:text-slate-600 outline-none focus:border-amber-400/60 focus:ring-2 focus:ring-amber-500/10 resize-none transition"
               />
               <p className="mt-1 text-[10px] text-slate-500">
                 This directive will be logged to the ticket audit trail and visible to the squad technician.
@@ -1615,7 +1227,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
                 <button
                   type="submit"
                   disabled={clearingEscalation || clearEscalateDirective.trim().length < 5}
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-2 text-xs font-bold text-black shadow-[0_0_20px_rgba(245,158,11,0.3)] transition hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-2 text-xs font-bold text-black transition hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {clearingEscalation ? 'Clearing…' : 'Clear & Resume Repair'}
                 </button>

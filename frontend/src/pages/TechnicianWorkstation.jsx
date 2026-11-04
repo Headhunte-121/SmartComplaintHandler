@@ -279,88 +279,49 @@ export default function TechnicianWorkstation() {
   const displayedOrders = activeTab === 'ACTIVE' ? activeWorkOrders : completedWorkOrders;
 
   return (
-    <div className="w-full min-h-screen bg-[#121317] text-zinc-100 font-sans antialiased selection:bg-[#ff5a36]/30 selection:text-white p-4 sm:p-6 lg:p-8 space-y-6 relative">
-      {/* Subtle specular ambient sheen */}
-      <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_60%_0%,rgba(255,90,50,0.035),transparent_60%)]" />
+    <div className="w-full min-h-screen bg-[#141416] text-zinc-100 font-sans antialiased selection:bg-[#5e6ad2]/30 selection:text-white p-4 sm:p-6 lg:p-8 space-y-6 relative">
 
-      {/* Header Bar */}
-      <div className="p-6 sm:p-7 rounded-3xl border border-white/[0.08] bg-gradient-to-b from-[#1b1d24] to-[#14151b] backdrop-blur-xl relative overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5),inset_0_1px_0_0_rgba(255,255,255,0.08)]">
-        <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-white/[0.12] to-transparent pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <div className="flex items-center space-x-4">
-            <div className="w-14 h-14 rounded-2xl flex items-center justify-center font-bold text-2xl shadow-inner border border-white/[0.1] bg-white/[0.04] text-[#ff5a36]">
-              <Wrench size={26} />
-            </div>
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase border border-white/[0.1] bg-white/[0.04] text-zinc-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
-                  <span>Field Technician Workstation · Active Repair Terminal</span>
-                </span>
-                <span className="text-zinc-600">•</span>
-                <span className="text-xs font-mono font-bold text-zinc-300">
-                  {activeUser?.name || 'Authorized Field Staff'}
-                </span>
-              </div>
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-                {currentSquad.name}
-              </h1>
-              <p className="text-xs text-zinc-400 max-w-xl leading-relaxed">
-                Boots-on-the-ground repair console, spare parts procurement hold logs, and formal ticket closure verification.
-              </p>
-              <div className="pt-1 flex flex-wrap items-center gap-2 text-xs">
-                <span className="px-2.5 py-0.5 rounded-lg border border-white/[0.1] bg-white/[0.04] font-mono font-bold text-xs text-zinc-200">
-                  Trade: {currentSquad.dept}
-                </span>
-                <span className="px-2.5 py-0.5 rounded-lg border border-white/[0.08] bg-white/[0.02] font-mono text-[11px] text-zinc-400">
-                  Shift: Active On-Duty Dispatch
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            {/* Squad Switcher Dropdown */}
-            <div className="relative">
-              <select
-                aria-label="Switch Maintenance Squad View"
-                value={currentSquad.id}
-                onChange={(e) => setSelectedSquadId(Number(e.target.value))}
-                className="appearance-none px-3.5 py-2.5 pr-8 rounded-xl border border-white/[0.1] bg-[#1a1c24] hover:bg-[#222530] text-zinc-200 font-bold text-xs shadow-xs transition-colors cursor-pointer outline-none focus:border-[#ff5a36]/50"
-              >
-                {CAMPUS_SQUADS.map((squad) => (
-                  <option key={squad.id} value={squad.id} className="bg-[#14151b] text-white">
-                    {squad.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={14} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400" />
-            </div>
-
-            <button
-              type="button"
-              onClick={loadWorkOrders}
-              className="px-4 py-2.5 rounded-xl border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 hover:text-white font-bold text-xs shadow-xs transition-colors inline-flex items-center gap-2 cursor-pointer"
-            >
-              <RefreshCw size={14} className={loading ? 'animate-spin text-white' : ''} />
-              <span>Refresh Queue</span>
-            </button>
-          </div>
+      {/* Page header */}
+      <header className="-mx-4 -mt-4 sm:-mx-6 sm:-mt-6 lg:-mx-8 lg:-mt-8 flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-2 sm:px-6 lg:px-8">
+        <div className="flex min-w-0 items-center gap-3">
+          <h1 className="text-[15px] font-semibold tracking-tight">{currentSquad.name}</h1>
+          <span className="hidden sm:inline text-xs text-zinc-500">
+            {currentSquad.dept} · {activeUser?.name || 'Field staff'}
+          </span>
         </div>
-      </div>
+        <div className="flex items-center gap-2">
+          <div className="relative">
+            <select
+              aria-label="Switch maintenance squad view"
+              value={currentSquad.id}
+              onChange={(e) => setSelectedSquadId(Number(e.target.value))}
+              className="h-8 appearance-none rounded-md border border-white/[0.09] bg-[#111113] pl-2.5 pr-7 text-xs font-medium text-zinc-200 outline-none focus:border-[#5e6ad2] cursor-pointer"
+            >
+              {CAMPUS_SQUADS.map((squad) => (
+                <option key={squad.id} value={squad.id} className="bg-[#111113] text-white">
+                  {squad.name}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={13} className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500" />
+          </div>
+          <button type="button" onClick={loadWorkOrders} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/[0.09] px-2.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.05] cursor-pointer">
+            <RefreshCw size={13} className={loading ? 'animate-spin' : ''} /> Refresh
+          </button>
+        </div>
+      </header>
 
       {actionSuccess && (
-        <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-xs font-bold text-emerald-300 flex items-center space-x-3 shadow-xl animate-fade-in">
+        <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-xs font-bold text-emerald-300 flex items-center space-x-3 animate-fade-in">
           <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
           <span>{actionSuccess}</span>
         </div>
       )}
 
       {criticalOrders.length > 0 && (
-        <div className="p-5 rounded-2xl border border-rose-500/30 bg-rose-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
+        <div className="p-5 rounded-lg border border-rose-500/30 bg-rose-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center space-x-3.5">
-            <div className="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 font-black shadow-lg shadow-rose-600/30">
+            <div className="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 font-black shadow-rose-600/30">
               <AlertTriangle size={18} />
             </div>
             <div>
@@ -375,7 +336,7 @@ export default function TechnicianWorkstation() {
           <button
             type="button"
             onClick={() => setActiveTab('ACTIVE')}
-            className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-rose-600/25 transition-all shrink-0 cursor-pointer"
+            className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-xl shadow-rose-600/25 transition-all shrink-0 cursor-pointer"
           >
             View Urgent Complaints
           </button>
@@ -385,7 +346,7 @@ export default function TechnicianWorkstation() {
       {/* Bento Telemetry Strip (Clean, Restrained) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Card 1: Assigned Queue */}
-        <div className="p-5 rounded-2xl border border-white/[0.08] bg-[#14161f]/90 hover:border-white/[0.14] transition-all backdrop-blur-xl relative overflow-hidden shadow-sm">
+        <div className="p-5 rounded-lg border border-white/[0.08] bg-[#14161f]/90 hover:border-white/[0.14] transition-all relative overflow-hidden shadow-sm">
           <div className="flex items-center justify-between">
             <div>
               <span className="text-xs font-medium text-zinc-400">Assigned Queue</span>
@@ -401,7 +362,7 @@ export default function TechnicianWorkstation() {
         </div>
 
         {/* Card 2: Critical / Urgent */}
-        <div className={`p-5 rounded-2xl border transition-all backdrop-blur-xl relative overflow-hidden shadow-sm ${
+        <div className={`p-5 rounded-lg border transition-all relative overflow-hidden shadow-sm ${
           criticalOrders.length > 0
             ? 'border-rose-500/30 bg-rose-950/20'
             : 'border-white/[0.08] bg-[#14161f]/90 hover:border-white/[0.14]'
@@ -429,7 +390,7 @@ export default function TechnicianWorkstation() {
         </div>
 
         {/* Card 3: Completed Repairs */}
-        <div className="p-5 rounded-2xl border border-white/[0.08] bg-[#14161f]/90 hover:border-white/[0.14] transition-all backdrop-blur-xl relative overflow-hidden shadow-sm">
+        <div className="p-5 rounded-lg border border-white/[0.08] bg-[#14161f]/90 hover:border-white/[0.14] transition-all relative overflow-hidden shadow-sm">
           <div className="flex items-center justify-between">
             <div>
               <span className="text-xs font-medium text-zinc-400">Completed Repairs</span>
@@ -444,7 +405,7 @@ export default function TechnicianWorkstation() {
       </div>
 
       {/* Work Orders Roster */}
-      <div className="rounded-3xl border border-white/[0.08] bg-gradient-to-b from-[#181a21] to-[#14151a] backdrop-blur-xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5),inset_0_1px_0_0_rgba(255,255,255,0.07)] relative">
+      <div className="rounded-xl border border-white/[0.08] bg-gradient-to-b from-[#18181b] to-[#14151a] overflow-hidden relative">
         <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
         <div className="p-5 sm:p-6 border-b border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -456,13 +417,13 @@ export default function TechnicianWorkstation() {
             </p>
           </div>
 
-          <div className="flex items-center space-x-1 p-1 rounded-xl border border-white/[0.08] bg-[#050608]">
+          <div className="flex items-center space-x-1 p-1 rounded-xl border border-white/[0.08] bg-[#0b0b0d]">
             <button
               type="button"
               onClick={() => setActiveTab('ACTIVE')}
               className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                 activeTab === 'ACTIVE'
-                  ? 'bg-amber-600/20 text-amber-300 border border-amber-500/40 shadow-[inset_0_1px_0_0_rgba(245,158,11,0.2)]'
+                  ? 'bg-amber-600/20 text-amber-300 border border-amber-500/40'
                   : 'text-zinc-400 hover:text-white'
               }`}
             >
@@ -473,7 +434,7 @@ export default function TechnicianWorkstation() {
               onClick={() => setActiveTab('COMPLETED')}
               className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                 activeTab === 'COMPLETED'
-                  ? 'bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 shadow-[inset_0_1px_0_0_rgba(52,211,153,0.2)]'
+                  ? 'bg-emerald-600/20 text-emerald-300 border border-emerald-500/40'
                   : 'text-zinc-400 hover:text-white'
               }`}
             >
@@ -493,14 +454,14 @@ export default function TechnicianWorkstation() {
             <button
               type="button"
               onClick={loadWorkOrders}
-              className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs rounded-xl transition-all cursor-pointer shadow-[0_2px_12px_rgba(59,130,246,0.25)] border border-blue-400/30"
+              className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs rounded-xl transition-all cursor-pointer border border-blue-400/30"
             >
               Retry
             </button>
           </div>
         ) : displayedOrders.length === 0 ? (
           <div className="py-20 text-center space-y-3 max-w-sm mx-auto px-4">
-            <div className="w-14 h-14 mx-auto rounded-2xl border border-white/[0.08] bg-[#050608] flex items-center justify-center text-2xl text-zinc-500">
+            <div className="w-14 h-14 mx-auto rounded-lg border border-white/[0.08] bg-[#0b0b0d] flex items-center justify-center text-2xl text-zinc-500">
               <Wrench size={24} />
             </div>
             <h3 className="text-base font-bold text-white">Queue Clear</h3>
@@ -546,14 +507,14 @@ export default function TechnicianWorkstation() {
 
                     {/* Location & Submitter info */}
                     <div className="flex flex-wrap items-center gap-3 text-xs pt-1">
-                      <div className="px-2.5 py-1 rounded-lg border border-white/[0.08] bg-[#050608] flex items-center gap-1.5 font-bold text-zinc-200">
+                      <div className="px-2.5 py-1 rounded-lg border border-white/[0.08] bg-[#0b0b0d] flex items-center gap-1.5 font-bold text-zinc-200">
                         <MapPin size={13} className="text-blue-400" />
                         <span>Location:</span>
                         <span className="text-white font-mono">{ticket.location}</span>
                       </div>
 
                       {ticket.student_name && (
-                        <div className="px-2.5 py-1 rounded-lg border border-white/[0.08] bg-[#050608] flex items-center gap-1.5 text-[11px] text-zinc-300">
+                        <div className="px-2.5 py-1 rounded-lg border border-white/[0.08] bg-[#0b0b0d] flex items-center gap-1.5 text-[11px] text-zinc-300">
                           <User size={13} className="text-zinc-400" />
                           <span>Submitter:</span>
                           <strong className="text-white">{ticket.student_name}</strong>
@@ -618,7 +579,7 @@ export default function TechnicianWorkstation() {
                         <button
                           type="button"
                           onClick={() => handleStartWork(ticket)}
-                          className="px-3.5 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs rounded-xl shadow-[0_2px_12px_rgba(59,130,246,0.25)] border border-blue-400/30 transition-all cursor-pointer flex items-center gap-1.5"
+                          className="px-3.5 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs rounded-xl border border-blue-400/30 transition-all cursor-pointer flex items-center gap-1.5"
                         >
                           <Play size={12} fill="currentColor" />
                           <span>{isOnHold ? 'Resume Repair' : 'Commence Work'}</span>
@@ -639,7 +600,7 @@ export default function TechnicianWorkstation() {
                           <button
                             type="button"
                             onClick={() => setResolvingTicket(ticket)}
-                            className="px-3.5 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-[0_2px_12px_rgba(16,185,129,0.25)] border border-emerald-400/30 transition-all cursor-pointer flex items-center gap-1.5"
+                            className="px-3.5 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl border border-emerald-400/30 transition-all cursor-pointer flex items-center gap-1.5"
                           >
                             <CheckCircle2 size={13} />
                             <span>Complete &amp; Log</span>
@@ -702,7 +663,7 @@ export default function TechnicianWorkstation() {
           }}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in"
         >
-          <div className="w-full max-w-md p-6 rounded-3xl border border-white/[0.14] bg-[#0c0d12]/95 text-zinc-100 shadow-[0_25px_60px_rgba(0,0,0,0.9),inset_0_1px_0_0_rgba(255,255,255,0.1)] space-y-4 relative overflow-hidden">
+          <div className="w-full max-w-md p-6 rounded-xl border border-white/[0.14] bg-[#111113]/95 text-zinc-100 space-y-4 relative overflow-hidden">
             <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-amber-500/40 to-transparent pointer-events-none" />
             <h3 className="text-base font-bold text-white">Pause Work Order (Parts / Delay Gate)</h3>
             <p className="text-xs text-zinc-400">
@@ -717,7 +678,7 @@ export default function TechnicianWorkstation() {
                   value={holdReason}
                   onChange={(e) => setHoldReason(e.target.value)}
                   placeholder="e.g. Awaiting 3/4 inch brass gate valve from central store..."
-                  className="w-full p-3 rounded-xl border border-white/[0.1] bg-[#050608] text-white focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
+                  className="w-full p-3 rounded-xl border border-white/[0.1] bg-[#0b0b0d] text-white focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
                 />
               </div>
               <div className="flex items-center justify-end gap-3 pt-2 border-t border-white/[0.08]">
@@ -751,7 +712,7 @@ export default function TechnicianWorkstation() {
           }}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in"
         >
-          <div className="w-full max-w-lg p-6 sm:p-7 rounded-3xl border border-white/[0.14] bg-[#0c0d12]/95 text-zinc-100 shadow-[0_25px_60px_rgba(0,0,0,0.9),inset_0_1px_0_0_rgba(255,255,255,0.1)] space-y-4 relative overflow-hidden">
+          <div className="w-full max-w-lg p-6 sm:p-7 rounded-xl border border-white/[0.14] bg-[#111113]/95 text-zinc-100 space-y-4 relative overflow-hidden">
             <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-rose-500/40 to-transparent pointer-events-none" />
 
             <div className="flex items-start justify-between gap-4">
@@ -786,7 +747,7 @@ export default function TechnicianWorkstation() {
                     setEscalateReason(preset.getText(escalatingTicket, currentSquad));
                     setSuggestedTargetDept(preset.defaultTarget);
                   }}
-                  className="p-2.5 rounded-xl border border-white/[0.08] bg-[#050608] hover:border-white/30 hover:bg-white/[0.03] text-left transition-colors cursor-pointer"
+                  className="p-2.5 rounded-xl border border-white/[0.08] bg-[#0b0b0d] hover:border-white/30 hover:bg-white/[0.03] text-left transition-colors cursor-pointer"
                 >
                   <div className="font-bold flex items-center gap-1.5 text-white">
                     <span>{preset.icon}</span>
@@ -809,7 +770,7 @@ export default function TechnicianWorkstation() {
                   required
                   value={escalateReason}
                   onChange={(e) => setEscalateReason(e.target.value)}
-                  className="w-full p-3 rounded-xl border border-white/[0.1] bg-[#050608] text-white text-xs focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
+                  className="w-full p-3 rounded-xl border border-white/[0.1] bg-[#0b0b0d] text-white text-xs focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
                 />
               </div>
 
@@ -822,7 +783,7 @@ export default function TechnicianWorkstation() {
                   value={suggestedTargetDept}
                   onChange={(e) => setSuggestedTargetDept(e.target.value)}
                   placeholder="e.g. Carpentry (Structural Fixtures Crew)"
-                  className="w-full px-3 py-2 rounded-xl border border-white/[0.1] bg-[#050608] text-white text-xs font-mono focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
+                  className="w-full px-3 py-2 rounded-xl border border-white/[0.1] bg-[#0b0b0d] text-white text-xs font-mono focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
                 />
               </div>
 
@@ -837,7 +798,7 @@ export default function TechnicianWorkstation() {
                 <button
                   type="submit"
                   disabled={submittingEscalate}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white text-xs font-bold shadow-lg shadow-rose-600/25 transition-all cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white text-xs font-bold shadow-rose-600/25 transition-all cursor-pointer disabled:opacity-50"
                 >
                   {submittingEscalate ? 'Escalating...' : 'Submit Escalation to Directorate'}
                 </button>

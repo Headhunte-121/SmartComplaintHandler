@@ -26,7 +26,7 @@ export default function LiveTriageCard({ title = '', description = '' }) {
   const isReady = cleanTitle.length >= 5 && cleanDesc.length >= 10;
 
   return (
-    <div className="p-5 sm:p-6 space-y-4 rounded-2xl border border-white/[0.12] bg-[#0c0d12]/90 backdrop-blur-xl text-zinc-100 shadow-[0_16px_40px_rgba(0,0,0,0.6),inset_0_1px_0_0_rgba(255,255,255,0.08)] relative overflow-hidden">
+    <div className="p-5 sm:p-6 space-y-4 rounded-lg border border-white/[0.12] bg-[#111113]/90 text-zinc-100 relative overflow-hidden">
       <div className="absolute top-0 left-6 right-6 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
 
       {/* Header bar */}

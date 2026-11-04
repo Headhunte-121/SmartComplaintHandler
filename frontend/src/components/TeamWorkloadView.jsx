@@ -36,7 +36,7 @@ export default function TeamWorkloadView({ onSelectSquad, forceDark = false }) {
 
   return (
     <div
-      className={`rounded-2xl border p-6 shadow-xs space-y-4 transition-colors ${
+      className={`rounded-lg border p-6 shadow-xs space-y-4 transition-colors ${
         isDark ? 'bg-[#14161f]/90 border-white/[0.08] text-zinc-100' : 'bg-[#f1f5f9] border-slate-300 text-slate-900'
       }`}
     >

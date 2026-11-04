@@ -83,7 +83,7 @@ export default function PriorityOverrideModal({
       role="dialog"
       aria-modal="true"
     >
-      <div className="w-full max-w-lg rounded-3xl border border-white/[0.14] bg-[#0c0d12]/95 backdrop-blur-2xl p-6 shadow-[0_25px_60px_rgba(0,0,0,0.9),inset_0_1px_0_0_rgba(255,255,255,0.1)] text-zinc-100 relative overflow-hidden transform transition-all">
+      <div className="w-full max-w-lg rounded-xl border border-white/[0.14] bg-[#111113]/95 p-6 text-zinc-100 relative overflow-hidden transform transition-all">
         {/* Header */}
         <div className="flex items-start justify-between border-b border-white/[0.08] pb-4">
           <div>
@@ -116,7 +116,7 @@ export default function PriorityOverrideModal({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           {/* Current Level Pill */}
-          <div className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#050608] px-3.5 py-2.5">
+          <div className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#0b0b0d] px-3.5 py-2.5">
             <span className="text-xs text-slate-400">Current Assigned Priority:</span>
             <PriorityBadge priority={ticket.priority} size="sm" dark />
           </div>
@@ -136,7 +136,7 @@ export default function PriorityOverrideModal({
                     onClick={() => setNewPriority(opt.value)}
                     className={`rounded-xl border p-2.5 text-left transition cursor-pointer relative ${
                       isSelected
-                        ? `${opt.color} shadow-[0_0_15px_rgba(255,255,255,0.1)] ring-1 ring-white/30`
+                        ? `${opt.color} ring-1 ring-white/30`
                         : 'border-white/[0.07] bg-white/[0.02] text-slate-400 hover:border-white/[0.15] hover:bg-white/[0.04]'
                     }`}
                   >
@@ -174,7 +174,7 @@ export default function PriorityOverrideModal({
               onChange={(e) => setOverrideReason(e.target.value)}
               disabled={submitting}
               placeholder="State institutional reason (e.g. verified secondary leak, lab exam rescheduled, severe safety hazard)..."
-              className="w-full rounded-xl border border-white/[0.1] bg-[#050608] p-3 text-xs text-white placeholder:text-slate-600 outline-none focus:border-white/40 focus:ring-1 focus:ring-white/20 resize-none transition"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#0b0b0d] p-3 text-xs text-white placeholder:text-slate-600 outline-none focus:border-white/40 focus:ring-1 focus:ring-white/20 resize-none transition"
             />
             <p className="mt-1 text-[10px] text-slate-500">
               Audit log permanently attaches your administrative signature to this action.
@@ -202,7 +202,7 @@ export default function PriorityOverrideModal({
             <button
               type="submit"
               disabled={!canSubmit}
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2 text-xs font-bold text-black shadow-[0_2px_12px_rgba(255,255,255,0.15)] hover:bg-zinc-200 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2 text-xs font-bold text-black hover:bg-zinc-200 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               {submitting ? 'Applying Override…' : 'Save Priority Override'}
             </button>

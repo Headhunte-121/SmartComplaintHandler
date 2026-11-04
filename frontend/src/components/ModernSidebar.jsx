@@ -235,7 +235,7 @@ export default function ModernSidebar({ mobileOpen, setMobileOpen }) {
       {/* 1. Official Logo Emblem */}
       <div className="mb-5 flex items-center justify-between px-1">
         <Link to={homePath} className="flex items-center gap-3 group">
-          <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/[0.04] border border-white/[0.1] p-1.5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_4px_16px_rgba(0,0,0,0.5)] transition-all group-hover:border-white/30">
+          <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white/[0.04] border border-white/[0.1] p-1.5 transition-all group-hover:border-white/30">
             <img
               src="/iiitnr_logo.png"
               alt="IIIT-NR Logo"
@@ -245,11 +245,11 @@ export default function ModernSidebar({ mobileOpen, setMobileOpen }) {
           <div className="min-w-0">
             <div className="text-sm font-extrabold tracking-tight text-white flex items-center gap-1.5">
               <span>IIIT-NR</span>
-              <span className="h-1.5 w-1.5 rounded-full bg-[#ff5722]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#5e6ad2]" />
             </div>
             <div className="mt-0.5">
               <span className="inline-flex items-center gap-1.5 text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border border-white/[0.1] bg-white/[0.04] text-zinc-300">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#ff5722]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#5e6ad2]" />
                 <span>{isSuperAdmin ? 'Directorate' : isAdmin ? 'Operations' : isTechnician ? 'Field Squad' : 'Resident'}</span>
               </span>
             </div>
@@ -272,7 +272,7 @@ export default function ModernSidebar({ mobileOpen, setMobileOpen }) {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Lookup Ticket Code..."
-          className="w-full rounded-xl border border-white/[0.08] bg-[#0e0f14] py-2 pl-9 pr-3 text-xs text-zinc-100 placeholder:text-zinc-500 outline-none transition focus:border-white/30 focus:ring-1 focus:ring-white/10"
+          className="w-full rounded-xl border border-white/[0.08] bg-[#0e0e10] py-2 pl-9 pr-3 text-xs text-zinc-100 placeholder:text-zinc-500 outline-none transition focus:border-white/30 focus:ring-1 focus:ring-white/10"
         />
       </form>
 
@@ -307,13 +307,13 @@ export default function ModernSidebar({ mobileOpen, setMobileOpen }) {
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
             <div
-              className="h-full rounded-full bg-[#ff5722] transition-all duration-500"
+              className="h-full rounded-full bg-[#5e6ad2] transition-all duration-500"
               style={{ width: `${Math.max(4, metrics.resolutionRate)}%` }}
             />
           </div>
           <div className="mt-2 flex items-center justify-between text-[9px] text-zinc-400 font-mono">
             <span className="flex items-center gap-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#ff5722]" /> Active: {metrics.active}
+              <span className="h-1.5 w-1.5 rounded-full bg-[#5e6ad2]" /> Active: {metrics.active}
             </span>
             <span className="flex items-center gap-1">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-400/90" /> Working: {metrics.progress}
@@ -333,7 +333,7 @@ export default function ModernSidebar({ mobileOpen, setMobileOpen }) {
             const isTileActive = tile.active;
 
             const activeTileClass = 'border-white/[0.14] bg-white/[0.08] text-white font-semibold shadow-xs';
-            const activeIconClass = 'text-[#ff5722]';
+            const activeIconClass = 'text-[#5e6ad2]';
 
             return (
               <Link
@@ -365,7 +365,7 @@ export default function ModernSidebar({ mobileOpen, setMobileOpen }) {
             <Link
               to="/superadmin/staff"
               onClick={() => setMobileOpen && setMobileOpen(false)}
-              className="flex items-center justify-center gap-2 rounded-xl bg-[#ff5722] hover:bg-[#f4511e] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition cursor-pointer"
+              className="flex items-center justify-center gap-2 rounded-xl bg-[#5e6ad2] hover:bg-[#f4511e] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition cursor-pointer"
             >
               <UsersRound size={14} /> Manage Staff & RBAC
             </Link>
@@ -384,7 +384,7 @@ export default function ModernSidebar({ mobileOpen, setMobileOpen }) {
             <Link
               to="/submit"
               onClick={() => setMobileOpen && setMobileOpen(false)}
-              className="flex items-center justify-center gap-2 rounded-xl bg-[#ff5722] hover:bg-[#f4511e] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition cursor-pointer"
+              className="flex items-center justify-center gap-2 rounded-xl bg-[#5e6ad2] hover:bg-[#f4511e] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition cursor-pointer"
             >
               <Plus size={15} /> + Rapid Work Order
             </Link>
@@ -403,7 +403,7 @@ export default function ModernSidebar({ mobileOpen, setMobileOpen }) {
             <Link
               to="/technician"
               onClick={() => setMobileOpen && setMobileOpen(false)}
-              className="flex items-center justify-center gap-2 rounded-xl bg-[#ff5722] hover:bg-[#f4511e] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition cursor-pointer"
+              className="flex items-center justify-center gap-2 rounded-xl bg-[#5e6ad2] hover:bg-[#f4511e] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition cursor-pointer"
             >
               <Wrench size={14} /> Open Workstation
             </Link>
@@ -422,7 +422,7 @@ export default function ModernSidebar({ mobileOpen, setMobileOpen }) {
             <Link
               to="/submit"
               onClick={() => setMobileOpen && setMobileOpen(false)}
-              className="flex items-center justify-center gap-2 rounded-xl bg-[#ff5722] hover:bg-[#f4511e] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition cursor-pointer"
+              className="flex items-center justify-center gap-2 rounded-xl bg-[#5e6ad2] hover:bg-[#f4511e] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition cursor-pointer"
             >
               <Plus size={15} /> + File Grievance
             </Link>
@@ -444,7 +444,7 @@ export default function ModernSidebar({ mobileOpen, setMobileOpen }) {
           className="flex items-center justify-between rounded-xl bg-white/[0.025] p-2 border border-white/[0.06] hover:border-white/[0.15] transition cursor-pointer"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-b from-zinc-700 to-zinc-900 border border-white/20 text-xs font-bold text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] shrink-0">
+            <div className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-b from-zinc-700 to-zinc-900 border border-white/20 text-xs font-bold text-white shrink-0">
               {displayName.slice(0, 1).toUpperCase()}
             </div>
             <div className="min-w-0">
@@ -457,7 +457,7 @@ export default function ModernSidebar({ mobileOpen, setMobileOpen }) {
 
         {/* Profile Popover Menu */}
         {profileOpen && (
-          <div className="absolute bottom-16 left-0 right-0 z-50 rounded-xl border border-white/[0.12] bg-[#0e0f14] p-2 shadow-2xl animate-fade-in text-xs space-y-1">
+          <div className="absolute bottom-16 left-0 right-0 z-50 rounded-xl border border-white/[0.12] bg-[#0e0e10] p-2 animate-fade-in text-xs space-y-1">
             <div className="px-2.5 py-1.5 border-b border-white/[0.06] mb-1">
               <p className="text-[10px] uppercase font-bold text-zinc-400">Signed In As</p>
               <p className="text-xs font-mono text-zinc-200 truncate">{currentUser?.email || 'user@iiitnr.edu.in'}</p>
@@ -498,7 +498,7 @@ export default function ModernSidebar({ mobileOpen, setMobileOpen }) {
   return (
     <>
       {/* Desktop Sticky Sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-[260px] shrink-0 border-r border-white/[0.08] bg-[#07080c]/95 backdrop-blur-xl lg:block">
+      <aside className="sticky top-0 hidden h-screen w-[260px] shrink-0 border-r border-white/[0.08] bg-[#07080c]/95 lg:block">
         {sidebarContent}
       </aside>
 
@@ -509,7 +509,7 @@ export default function ModernSidebar({ mobileOpen, setMobileOpen }) {
             className="fixed inset-0 bg-black/80 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="relative flex h-full w-[260px] flex-col border-r border-white/[0.08] bg-[#07080c] shadow-2xl z-10">
+          <div className="relative flex h-full w-[260px] flex-col border-r border-white/[0.08] bg-[#07080c] z-10">
             {sidebarContent}
           </div>
         </div>
