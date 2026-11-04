@@ -7,7 +7,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
 import Layout from '../components/Layout';
-import Home from '../pages/Home';
+import CampusTwinMap from '../components/campusTwin/CampusTwinMap';
 import SubmitComplaint from '../pages/SubmitComplaint';
 import TrackTicket from '../pages/TrackTicket';
 import AdminDashboard from '../pages/AdminDashboard';
@@ -159,7 +159,7 @@ export default function AppRouter() {
           <Route index element={<RoleHomeRedirect />} />
 
           {/* Institutional Campus Map & Digital Twin Locator */}
-          <Route path="map" element={<Home />} />
+          <Route path="map" element={<CampusTwinMap />} />
 
           {/* Grievance Submission */}
           <Route
