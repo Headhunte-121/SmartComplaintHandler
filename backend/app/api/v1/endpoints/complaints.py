@@ -20,7 +20,16 @@ from app.schemas.ticket import (
     TicketResponse,
 )
 from app.schemas.user import UserResponse
+from app.services.lifecycle import (
+    InvalidStateTransitionError,
+    MissingResolutionNotesError,
+    TerminalStateModificationError,
+    format_audit_log_entry,
+    validate_transition,
+)
 from app.services.ticket_service import create_ticket, list_tickets, submit_ticket_feedback
+
+LifecycleError = (InvalidStateTransitionError, MissingResolutionNotesError, TerminalStateModificationError)
 
 
 def _mask_display_name(name: Optional[str]) -> Optional[str]:
@@ -198,16 +207,34 @@ def submit_feedback(
             detail="Authentication required to submit resolution feedback.",
         )
 
+    if ticket_identifier.isdigit():
+        target = db.query(Ticket).filter(Ticket.id == int(ticket_identifier)).first()
+    else:
+        target = db.query(Ticket).filter(Ticket.tracking_code == ticket_identifier.strip().upper()).first()
+    if target is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Ticket '{ticket_identifier}' not found.",
+        )
+
     if current_user is not None and current_user.role == "STUDENT":
-        if ticket_identifier.isdigit():
-            target = db.query(Ticket).filter(Ticket.id == int(ticket_identifier)).first()
-        else:
-            target = db.query(Ticket).filter(Ticket.tracking_code == ticket_identifier.strip().upper()).first()
-        if target and target.student_email and target.student_email.lower() != current_user.email.lower():
+        owner = (target.student_email or "").strip().lower()
+        if not owner or owner != (current_user.email or "").strip().lower():
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Access denied: You can only submit feedback for your own complaints.",
             )
+
+    if target.status not in ("RESOLVED", "CLOSED"):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Feedback can only be submitted after the complaint is resolved.",
+        )
+    if target.feedback_rating is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Feedback has already been submitted for this complaint.",
+        )
 
     ticket = submit_ticket_feedback(
         db=db,
@@ -321,11 +348,21 @@ def update_ticket_direct(
     if payload.priority is not None and payload.priority.strip():
         ticket.priority = payload.priority.strip().upper()
 
+    audit_entries = []
+    actor = (current_user.email if current_user else None) or "Staff"
     if payload.status is not None and payload.status.strip():
         new_status = payload.status.strip().upper()
-        ticket.status = new_status
-        if new_status in ("RESOLVED", "CLOSED") and not ticket.resolved_at:
-            ticket.resolved_at = datetime.now(timezone.utc)
+        if new_status != ticket.status:
+            try:
+                validate_transition(ticket.status, new_status, payload.resolution_notes)
+            except LifecycleError as exc:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+            audit_entries.append(
+                format_audit_log_entry(ticket.status, new_status, actor, payload.resolution_notes)
+            )
+            ticket.status = new_status
+            if new_status in ("RESOLVED", "CLOSED") and not ticket.resolved_at:
+                ticket.resolved_at = datetime.now(timezone.utc)
 
     if payload.department_id is not None:
         ticket.department_id = payload.department_id
@@ -337,8 +374,11 @@ def update_ticket_direct(
     if payload.assigned_team_id is not None:
         ticket.assigned_team_id = payload.assigned_team_id
 
-    if payload.resolution_notes is not None:
+    if payload.resolution_notes is not None and not audit_entries:
         ticket.resolution_notes = payload.resolution_notes.strip()
+    if audit_entries:
+        trail = "\n".join(audit_entries)
+        ticket.resolution_notes = f"{ticket.resolution_notes}\n{trail}" if ticket.resolution_notes else trail
 
     db.commit()
     db.refresh(ticket)
