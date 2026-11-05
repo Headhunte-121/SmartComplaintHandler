@@ -1,64 +1,69 @@
 /**
- * SmartComplaintHandler - Theme Context
- * Role: light / dark / system theme with persistence. Applies the `dark` class on <html>;
- *       design tokens in styles/tokens.css do the rest. Default is dark until every page is migrated.
+ * SmartComplaintHandler - Global Theme Context
+ * Manages Obsidian Dark Theme with localStorage persistence and FOUC prevention.
  */
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 
-const STORAGE_KEY = 'cd-theme';
-const DEFAULT_PREF = 'dark';
-
-const ThemeContext = createContext(null);
-
-function readPref() {
-  try {
-    const v = localStorage.getItem(STORAGE_KEY);
-    return v === 'light' || v === 'dark' || v === 'system' ? v : DEFAULT_PREF;
-  } catch {
-    return DEFAULT_PREF;
-  }
-}
-
-function systemIsDark() {
-  return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
-}
+const ThemeContext = createContext({
+  theme: 'dark',
+  isDark: true,
+  toggleTheme: () => {},
+  setTheme: () => {},
+});
 
 export function ThemeProvider({ children }) {
-  const [preference, setPreference] = useState(readPref);
-  const [systemDark, setSystemDark] = useState(systemIsDark);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = (e) => setSystemDark(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
-  const isDark = preference === 'dark' || (preference === 'system' && systemDark);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', isDark);
-    const meta = document.querySelector('meta[name="color-scheme"]');
-    if (meta) meta.content = isDark ? 'dark' : 'light';
-  }, [isDark]);
-
-  const setTheme = useCallback((next) => {
-    setPreference(next);
+  const [theme, setThemeState] = useState(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, next);
+      localStorage.setItem('ui-theme-v2', 'dark');
+      return 'dark';
     } catch {
-      /* storage unavailable: preference lasts for this session only */
+      return 'dark';
     }
+  });
+
+  const isDark = true;
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('dark');
+    root.classList.remove('light');
+
+    try {
+      localStorage.setItem('ui-theme-v2', 'dark');
+    } catch {}
+
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) {
+      meta.content = 'dark';
+    }
+  }, [theme]);
+
+  // Sync across tabs
+  useEffect(() => {
+    const handleStorage = (e) => {
+      if (e.key === 'ui-theme-v2' && e.newValue !== 'dark') {
+        try {
+          localStorage.setItem('ui-theme-v2', 'dark');
+        } catch {}
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
   }, []);
 
-  const toggleTheme = useCallback(() => setTheme(isDark ? 'light' : 'dark'), [isDark, setTheme]);
+  const toggleTheme = () => {
+    setThemeState('dark');
+  };
 
-  const value = useMemo(
-    () => ({ theme: isDark ? 'dark' : 'light', preference, isDark, setTheme, toggleTheme }),
-    [isDark, preference, setTheme, toggleTheme]
+  const setTheme = () => {
+    setThemeState('dark');
+  };
+
+  return (
+    <ThemeContext.Provider value={{ theme: 'dark', isDark: true, toggleTheme, setTheme }}>
+      {children}
+    </ThemeContext.Provider>
   );
-
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {

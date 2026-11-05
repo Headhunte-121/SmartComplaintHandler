@@ -42,12 +42,12 @@ export default function SubmissionSuccessModal({ isOpen, ticket, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fade-in">
-      <div className="rounded-lg max-w-md w-full border border-white/[0.14] bg-[#111113]/95 p-6 md:p-8 text-center space-y-6 relative overflow-hidden text-zinc-100">
+      <div className="rounded-2xl max-w-md w-full shadow-[0_24px_60px_rgba(0,0,0,0.9),inset_0_1px_0_0_rgba(255,255,255,0.12)] border border-white/[0.14] bg-[#0c0d12]/95 p-6 md:p-8 text-center space-y-6 relative overflow-hidden text-zinc-100">
         {/* Specular Top Rim */}
         <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
 
         {/* Success Icon */}
-        <div className="mx-auto w-14 h-14 rounded-lg flex items-center justify-center border border-white/20 bg-white/[0.05] text-emerald-400 shadow-inner">
+        <div className="mx-auto w-14 h-14 rounded-2xl flex items-center justify-center border border-white/20 bg-white/[0.05] text-emerald-400 shadow-inner">
           <CheckCircle2 className="w-7 h-7" />
         </div>
 
@@ -67,7 +67,7 @@ export default function SubmissionSuccessModal({ isOpen, ticket, onClose }) {
             Official Tracking Code
           </span>
           <div className="flex items-center justify-center space-x-2">
-            <span className="font-mono text-2xl font-black tracking-wider px-3.5 py-1.5 rounded-xl border border-white/20 bg-white/[0.05] text-white">
+            <span className="font-mono text-2xl font-black tracking-wider px-3.5 py-1.5 rounded-xl border border-white/20 bg-white/[0.05] text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]">
               {trackingCode}
             </span>
             <button
@@ -118,7 +118,7 @@ export default function SubmissionSuccessModal({ isOpen, ticket, onClose }) {
           <button
             type="button"
             onClick={handleTrackDirectly}
-            className="w-full sm:w-1/2 py-2.5 px-4 rounded-xl bg-white hover:bg-zinc-200 text-black font-bold text-xs border border-white/30 transition cursor-pointer inline-flex items-center justify-center gap-1.5"
+            className="w-full sm:w-1/2 py-2.5 px-4 rounded-xl bg-white hover:bg-zinc-200 text-black font-bold text-xs shadow-[0_2px_12px_rgba(255,255,255,0.12)] border border-white/30 transition cursor-pointer inline-flex items-center justify-center gap-1.5"
           >
             <span>Track Live</span>
             <ArrowRight className="w-3.5 h-3.5" />

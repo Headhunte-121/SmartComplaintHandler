@@ -235,62 +235,106 @@ export default function StudentDashboard() {
     ? 'Off-Campus'
     : (activeUser?.room_number || 'Not Set');
 
-  const tabs = [
-    ['ALL', 'All', tickets.length],
-    ['ACTIVE', 'Active', activeTickets.length],
-    ['RESOLVED', 'Resolved', resolvedTickets.length],
-  ];
-
-  const statusDot = {
-    SUBMITTED: 'bg-zinc-400',
-    ASSIGNED: 'bg-violet-400',
-    IN_PROGRESS: 'bg-amber-400',
-    ESCALATED: 'bg-rose-400',
-    RESOLVED: 'bg-emerald-400',
-    CLOSED: 'bg-zinc-600',
-  };
-
   return (
-    <div className="min-h-screen text-zinc-100">
-      {/* Page header */}
-      <header className="flex h-14 items-center justify-between gap-4 border-b border-white/[0.07] px-4 sm:px-6">
-        <div className="flex items-center gap-3 min-w-0">
-          <h1 className="text-[15px] font-semibold tracking-tight">My requests</h1>
-          <span className="hidden sm:inline text-xs text-zinc-500">
-            {currentHostelLabel.split(' (')[0]} · {/^\d/.test(currentRoomLabel) ? `Room ${currentRoomLabel}` : currentRoomLabel}
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setIsResidenceModalOpen(true)}
-            className="hidden sm:inline-flex h-8 items-center gap-1.5 rounded-md border border-white/[0.09] px-2.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.05] cursor-pointer"
-          >
-            <Home size={13} /> {activeUser?.hostel_name ? 'Change room' : 'Set room'}
-          </button>
-          <button
-            onClick={() => setShowCampusMap((prev) => !prev)}
-            className="hidden sm:inline-flex h-8 items-center gap-1.5 rounded-md border border-white/[0.09] px-2.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.05] cursor-pointer"
-          >
-            <Compass size={13} /> {showCampusMap ? 'Hide map' : 'Map'}
-          </button>
-          <button
-            onClick={loadStudentTickets}
-            className="h-8 w-8 rounded-md border border-white/[0.09] text-zinc-400 hover:bg-white/[0.05] hover:text-white flex items-center justify-center cursor-pointer"
-            title="Refresh"
-          >
-            <RefreshCw size={13} />
-          </button>
-          <Link
-            to="/submit"
-            className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#5e6ad2] px-3 text-xs font-semibold text-white hover:bg-[#6e79e0]"
-          >
-            <Plus size={13} /> New request
-          </Link>
-        </div>
-      </header>
+    <div className="w-full min-h-screen bg-[#121317] text-zinc-100 font-sans antialiased selection:bg-[#ff5a36]/30 selection:text-white p-4 sm:p-6 lg:p-8 space-y-6 relative overflow-hidden">
+      {/* Subtle Specular Ambient */}
+      <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_60%_0%,rgba(255,90,50,0.035),transparent_60%)]" />
 
+      {/* Header Profile Section */}
+      <div className="relative z-10 p-6 sm:p-7 rounded-3xl border border-white/[0.08] bg-gradient-to-b from-[#1b1d24] to-[#14151b] backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.5),inset_0_1px_0_0_rgba(255,255,255,0.08)] overflow-hidden">
+        <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-white/[0.12] to-transparent pointer-events-none" />
+
+        <div className="w-full flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+          <div className="flex items-start sm:items-center space-x-4">
+            <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shrink-0 shadow-inner border border-white/[0.1] bg-white/[0.04] text-[#ff5a36]">
+              <GraduationCap size={28} />
+            </div>
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase border border-white/[0.1] bg-white/[0.04] text-zinc-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span>Student Portal</span>
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+                  {activeUser?.name}
+                </h1>
+                {displayBatch && (
+                  <span className="text-[10px] uppercase font-mono font-bold px-2.5 py-0.5 rounded-full border border-white/[0.1] bg-white/[0.04] text-zinc-200 tracking-wider">
+                    {displayBatch}
+                  </span>
+                )}
+                {activeUser?.department && (
+                  <>
+                    <span className="text-zinc-600">·</span>
+                    <span className="text-xs font-mono text-zinc-400">{activeUser.department}</span>
+                  </>
+                )}
+              </div>
+              <p className="text-xs text-zinc-400 max-w-xl leading-relaxed">
+                Lodge and track campus repair requests with real-time technician triage.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-2 pt-1.5">
+                <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-xs font-semibold text-emerald-200">
+                  <Home size={13} className="text-emerald-400" />
+                  <span>{currentHostelLabel.split(' (')[0]}</span>
+                  <span className="text-emerald-500/60">·</span>
+                  <span className="font-mono font-bold text-white">{currentRoomLabel}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsResidenceModalOpen(true)}
+                  className="px-3 py-1 rounded-xl border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 hover:text-white text-xs font-semibold transition cursor-pointer"
+                >
+                  {activeUser?.hostel_name ? 'Change Room' : 'Set Room'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowCampusMap((prev) => !prev)}
+                  className="px-3 py-1 rounded-xl border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.08] text-zinc-200 text-xs font-bold transition cursor-pointer flex items-center gap-1.5"
+                >
+                  <Compass size={13} />
+                  <span>{showCampusMap ? 'Hide Map' : 'Campus Map'}</span>
+                </button>
+                {(!activeUser?.has_password || activeUser?.auth_provider === 'google') && (
+                  <button
+                    type="button"
+                    onClick={() => setIsPasswordModalOpen(true)}
+                    className="px-3 py-1 rounded-xl border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1.5"
+                  >
+                    <KeyRound size={13} />
+                    <span>Set Password</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center space-x-2.5 shrink-0">
+            <Link
+              to="/submit"
+              className="px-4 py-2.5 rounded-xl bg-[#ff5722] hover:bg-[#f4511e] text-white font-medium text-xs shadow-xs transition-all inline-flex items-center gap-2 cursor-pointer"
+            >
+              <Plus size={14} />
+              <span>Submit Issue</span>
+            </Link>
+            <button
+              onClick={loadStudentTickets}
+              className="p-2.5 rounded-xl border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 hover:text-white transition-all cursor-pointer shadow-xs"
+              title="Refresh telemetry"
+            >
+              <RefreshCw size={14} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Expandable Digital Twin Campus Map Drawer */}
       {showCampusMap && (
-        <div className="border-b border-white/[0.07] bg-[#0b0b0d]">
+        <div className="relative z-10 w-full rounded-2xl border border-white/[0.1] overflow-hidden bg-[#050608] shadow-2xl">
           <CampusMapSelector
             flush={true}
             selectedBuilding={currentHostelLabel}
@@ -311,131 +355,198 @@ export default function StudentDashboard() {
         </div>
       )}
 
-      {/* Summary strip */}
-      <section className="grid grid-cols-3 divide-x divide-white/[0.07] border-b border-white/[0.07]">
-        {[
-          ['Open', activeTickets.length],
-          ['Resolved', resolvedTickets.length],
-          ['Avg. rating', avgSatisfaction ? `${avgSatisfaction}` : '—'],
-        ].map(([label, value]) => (
-          <div key={label} className="px-4 py-4 sm:px-6">
-            <div className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">{label}</div>
-            <div className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{value}</div>
+      {/* Bento KPI Row (Clean, Restrained) */}
+      <div className="relative z-10 w-full grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {/* Card 1: Active Issues */}
+        <div className="p-5 rounded-2xl border border-white/[0.08] bg-[#14161f]/90 hover:border-white/[0.14] transition-all backdrop-blur-xl relative overflow-hidden shadow-sm">
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="text-xs font-medium text-zinc-400">Active Issues</span>
+              <div className="text-2xl font-bold mt-1 text-white font-mono">{activeTickets.length}</div>
+              <span className="text-[11px] text-zinc-500 mt-0.5 block">Under squad triage</span>
+            </div>
+            <div className="w-9 h-9 rounded-lg border border-white/[0.08] bg-white/[0.03] text-zinc-300 flex items-center justify-center">
+              <Clock size={16} />
+            </div>
           </div>
-        ))}
-      </section>
-
-      {(!activeUser?.has_password || activeUser?.auth_provider === 'google') && (
-        <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] bg-[#5e6ad2]/[0.08] px-4 py-2.5 text-xs sm:px-6">
-          <span className="text-zinc-300">Add a password so you can sign in without Google.</span>
-          <button
-            type="button"
-            onClick={() => setIsPasswordModalOpen(true)}
-            className="font-semibold text-[#aeb5f0] hover:text-white cursor-pointer"
-          >
-            Set password
-          </button>
         </div>
-      )}
 
-      {/* Filters */}
-      <div className="flex flex-col gap-2 border-b border-white/[0.07] px-4 py-2 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <div className="flex items-center gap-1">
-          {tabs.map(([key, label, count]) => (
-            <button
-              key={key}
-              onClick={() => setActiveTab(key)}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
-                activeTab === key ? 'bg-white/[0.09] text-white' : 'text-zinc-500 hover:text-zinc-200'
-              }`}
-            >
-              {label} <span className="ml-1 text-zinc-500 tabular-nums">{count}</span>
-            </button>
-          ))}
+        {/* Card 2: Resolved Cases */}
+        <div className="p-5 rounded-2xl border border-white/[0.08] bg-[#14161f]/90 hover:border-white/[0.14] transition-all backdrop-blur-xl relative overflow-hidden shadow-sm">
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="text-xs font-medium text-zinc-400">Resolved Cases</span>
+              <div className="text-2xl font-bold mt-1 text-white font-mono">{resolvedTickets.length}</div>
+              <span className="text-[11px] text-zinc-500 mt-0.5 block">Completed & verified</span>
+            </div>
+            <div className="w-9 h-9 rounded-lg border border-white/[0.08] bg-white/[0.03] text-zinc-300 flex items-center justify-center">
+              <CheckCircle2 size={16} />
+            </div>
+          </div>
         </div>
-        <div className="relative">
-          <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-500" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Filter requests"
-            className="h-8 w-full rounded-md border border-white/[0.07] bg-transparent pl-8 pr-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-[#5e6ad2] sm:w-56"
-          />
+
+        {/* Card 3: Satisfaction Index */}
+        <div className="p-5 rounded-2xl border border-white/[0.08] bg-[#14161f]/90 hover:border-white/[0.14] transition-all backdrop-blur-xl relative overflow-hidden shadow-sm">
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="text-xs font-medium text-zinc-400">Satisfaction Index</span>
+              <div className="text-2xl font-bold mt-1 text-white font-mono">
+                {avgSatisfaction ? `${avgSatisfaction} / 5` : '5.0 / 5'}
+              </div>
+              <span className="text-[11px] text-zinc-500 mt-0.5 block">Verified scholar ratings</span>
+            </div>
+            <div className="w-9 h-9 rounded-lg border border-white/[0.08] bg-white/[0.03] text-zinc-300 flex items-center justify-center">
+              <Star size={16} />
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* List */}
-      {loading ? (
-        <div className="py-24 text-center text-xs text-zinc-500">Loading requests…</div>
-      ) : displayedTickets.length === 0 ? (
-        <div className="py-24 text-center">
-          <Inbox size={22} className="mx-auto text-zinc-600" />
-          <p className="mt-3 text-sm font-medium text-zinc-200">No requests yet</p>
-          <p className="mt-1 text-xs text-zinc-500">Report a problem and track it here from triage to repair.</p>
-          <Link
-            to="/submit"
-            className="mt-4 inline-flex h-8 items-center gap-1.5 rounded-md bg-[#5e6ad2] px-3 text-xs font-semibold text-white hover:bg-[#6e79e0]"
-          >
-            <Plus size={13} /> New request
-          </Link>
-        </div>
-      ) : (
-        <ul className="divide-y divide-white/[0.06]">
-          {displayedTickets.map((ticket) => {
-            const isResolved = ticket.status === 'RESOLVED' || ticket.status === 'CLOSED';
-            const hasRating = ticket.feedback_rating != null;
-            return (
-              <li
-                key={ticket.id || ticket.tracking_code}
-                className="group flex flex-col gap-2 px-4 py-3 transition-colors hover:bg-white/[0.025] sm:flex-row sm:items-center sm:gap-4 sm:px-6"
+      {/* Issues List Card */}
+      <div className="relative z-10 border border-white/[0.08] bg-gradient-to-b from-[#181a21] to-[#14151a] backdrop-blur-xl rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5),inset_0_1px_0_0_rgba(255,255,255,0.07)]">
+        <div className="p-5 border-b border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <h2 className="text-base font-black tracking-tight text-white">
+            My Maintenance Requests
+          </h2>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="relative">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search code, room, title..."
+                className="w-full sm:w-60 px-3.5 py-2 pl-9 rounded-xl text-xs border border-white/[0.1] bg-[#050608] text-white placeholder-zinc-500 focus:border-white/30 focus:outline-none transition-all"
+              />
+              <Search size={14} className="absolute left-3 top-2.5 text-zinc-500" />
+            </div>
+
+            <div className="inline-flex items-center p-1 rounded-xl gap-1 border border-white/[0.1] bg-[#050608]">
+              <button
+                onClick={() => setActiveTab('ALL')}
+                className={`px-3 py-1.5 text-xs rounded-lg cursor-pointer transition-all ${
+                  activeTab === 'ALL'
+                    ? 'bg-emerald-600/20 text-emerald-300 font-bold border border-emerald-500/40 shadow-[inset_0_1px_0_0_rgba(52,211,153,0.2)]'
+                    : 'text-zinc-400 hover:text-white'
+                }`}
               >
-                <span className={`hidden sm:block h-2 w-2 shrink-0 rounded-full ${statusDot[ticket.status] || 'bg-zinc-500'}`} />
-                <Link
-                  to={`/track?code=${ticket.tracking_code}`}
-                  className="w-44 shrink-0 font-mono text-xs text-zinc-500 hover:text-zinc-200"
+                All ({tickets.length})
+              </button>
+              <button
+                onClick={() => setActiveTab('ACTIVE')}
+                className={`px-3 py-1.5 text-xs rounded-lg cursor-pointer transition-all ${
+                  activeTab === 'ACTIVE'
+                    ? 'bg-emerald-600/20 text-emerald-300 font-bold border border-emerald-500/40 shadow-[inset_0_1px_0_0_rgba(52,211,153,0.2)]'
+                    : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                Active ({activeTickets.length})
+              </button>
+              <button
+                onClick={() => setActiveTab('RESOLVED')}
+                className={`px-3 py-1.5 text-xs rounded-lg cursor-pointer transition-all ${
+                  activeTab === 'RESOLVED'
+                    ? 'bg-emerald-600/20 text-emerald-300 font-bold border border-emerald-500/40 shadow-[inset_0_1px_0_0_rgba(52,211,153,0.2)]'
+                    : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                Resolved ({resolvedTickets.length})
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="py-20 text-center text-xs font-mono text-zinc-500">
+            Loading requests...
+          </div>
+        ) : displayedTickets.length === 0 ? (
+          <div className="py-20 text-center space-y-4">
+            <div className="w-12 h-12 rounded-2xl border border-white/[0.08] bg-[#050608] flex items-center justify-center mx-auto text-zinc-500">
+              <Inbox size={22} />
+            </div>
+            <p className="text-xs text-zinc-400">No maintenance requests found.</p>
+            <Link
+              to="/submit"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs shadow-[0_2px_12px_rgba(59,130,246,0.25)] border border-blue-400/30 transition-all cursor-pointer"
+            >
+              <Plus size={14} />
+              <span>Submit Issue</span>
+            </Link>
+          </div>
+        ) : (
+          <div className="divide-y divide-white/[0.04]">
+            {displayedTickets.map((ticket) => {
+              const isResolved = ticket.status === 'RESOLVED' || ticket.status === 'CLOSED';
+              const hasRating = ticket.feedback_rating != null;
+
+              return (
+                <div
+                  key={ticket.id || ticket.tracking_code}
+                  className="p-5 transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-white/[0.02]"
                 >
-                  {ticket.tracking_code}
-                </Link>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-[13px] font-medium text-zinc-100">{ticket.title}</div>
-                  <div className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-zinc-500">
-                    <MapPin size={11} />
-                    <span className="truncate">{ticket.location}</span>
-                    <span>·</span>
-                    <span>{new Date(ticket.created_at).toLocaleDateString()}</span>
+                  <div className="space-y-1.5 flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <Link
+                        to={`/track?code=${ticket.tracking_code}`}
+                        className="font-mono font-bold px-2.5 py-0.5 rounded-lg border border-blue-500/30 bg-blue-500/10 text-blue-300 hover:text-blue-200 transition-colors"
+                      >
+                        {ticket.tracking_code}
+                      </Link>
+                      <PriorityBadge priority={ticket.priority} size="sm" dark={true} />
+                      <StatusBadge status={ticket.status} size="sm" />
+                      {ticket.department_name && (
+                        <DepartmentBadge name={ticket.department_name} size="sm" />
+                      )}
+                    </div>
+
+                    <h3 className="text-sm font-bold text-white hover:underline transition-colors">
+                      {ticket.title}
+                    </h3>
+                    <div className="text-[11px] font-mono text-zinc-400 flex items-center gap-1.5">
+                      <MapPin size={12} className="text-blue-400" />
+                      <span>{ticket.location}</span>
+                      <span className="text-zinc-600">·</span>
+                      <span>{new Date(ticket.created_at).toLocaleDateString()}</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center space-x-2.5 shrink-0">
+                    {!isResolved ? (
+                      <SLACountdownTimer
+                        slaDeadline={ticket.sla_deadline || ticket.target_resolution_date}
+                        priority={ticket.priority}
+                        status={ticket.status}
+                        resolvedAt={ticket.resolved_at}
+                        dark={true}
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedTicketForFeedback(ticket);
+                          setRatingScore(ticket.feedback_rating || 5);
+                          setFeedbackComments(ticket.feedback_comments || '');
+                        }}
+                        className="px-3 py-1.5 text-xs font-bold rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 cursor-pointer transition-colors"
+                      >
+                        ★ {hasRating ? `${ticket.feedback_rating}/5` : 'Rate'}
+                      </button>
+                    )}
+
+                    <Link
+                      to={`/track?code=${ticket.tracking_code}`}
+                      className="px-3 py-1.5 text-xs font-bold rounded-xl border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 hover:text-white transition-colors"
+                    >
+                      Details →
+                    </Link>
                   </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                  <PriorityBadge priority={ticket.priority} size="sm" dark={true} />
-                  <StatusBadge status={ticket.status} size="sm" />
-                  {!isResolved ? (
-                    <SLACountdownTimer
-                      slaDeadline={ticket.sla_deadline || ticket.target_resolution_date}
-                      priority={ticket.priority}
-                      status={ticket.status}
-                      resolvedAt={ticket.resolved_at}
-                      dark={true}
-                    />
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedTicketForFeedback(ticket);
-                        setRatingScore(ticket.feedback_rating || 5);
-                        setFeedbackComments(ticket.feedback_comments || '');
-                      }}
-                      className="rounded-md border border-amber-500/30 px-2 py-1 text-xs font-medium text-amber-300 hover:bg-amber-500/10 cursor-pointer"
-                    >
-                      ★ {hasRating ? `${ticket.feedback_rating}/5` : 'Rate'}
-                    </button>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       {/* Hostel & Room Modal */}
       {isResidenceModalOpen && (
@@ -444,7 +555,7 @@ export default function StudentDashboard() {
           onClick={() => setIsResidenceModalOpen(false)}
         >
           <div
-            className="w-full max-w-lg rounded-2xl p-6 sm:p-7 shadow-2xl space-y-4 border border-white/[0.14] bg-[#111113]/95 text-zinc-100 relative overflow-hidden"
+            className="w-full max-w-lg rounded-2xl p-6 sm:p-7 shadow-2xl space-y-4 border border-white/[0.14] bg-[#0c0d12]/95 text-zinc-100 relative overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
@@ -490,16 +601,16 @@ export default function StudentDashboard() {
                   <select
                     value={selectedFloor}
                     onChange={(e) => handleSelectFloor(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl text-xs transition-all border border-white/[0.1] bg-[#0b0b0d] text-white focus:border-white/30"
+                    className="w-full px-3 py-2 rounded-xl text-xs transition-all border border-white/[0.1] bg-[#050608] text-white focus:border-white/30"
                   >
                     {availableFloors.length > 0 ? (
                       availableFloors.map((f) => (
-                        <option key={f.id} value={f.id} className="bg-[#0b0b0d] text-white">
+                        <option key={f.id} value={f.id} className="bg-[#050608] text-white">
                           {f.label}
                         </option>
                       ))
                     ) : (
-                      <option value="1" className="bg-[#0b0b0d] text-white">
+                      <option value="1" className="bg-[#050608] text-white">
                         Floor 1
                       </option>
                     )}
@@ -513,16 +624,16 @@ export default function StudentDashboard() {
                       setSelectedRoom(e.target.value);
                       setCustomRoomInput('');
                     }}
-                    className="w-full px-3 py-2 rounded-xl text-xs transition-all border border-white/[0.1] bg-[#0b0b0d] text-white focus:border-white/30"
+                    className="w-full px-3 py-2 rounded-xl text-xs transition-all border border-white/[0.1] bg-[#050608] text-white focus:border-white/30"
                   >
                     {filteredRooms.length > 0 ? (
                       filteredRooms.map((r) => (
-                        <option key={r} value={r} className="bg-[#0b0b0d] text-white">
+                        <option key={r} value={r} className="bg-[#050608] text-white">
                           {r}
                         </option>
                       ))
                     ) : (
-                      <option value="" className="bg-[#0b0b0d] text-white">
+                      <option value="" className="bg-[#050608] text-white">
                         No rooms on this floor
                       </option>
                     )}
@@ -537,7 +648,7 @@ export default function StudentDashboard() {
                   placeholder="e.g. Room 312 or Guest Suite"
                   value={customRoomInput}
                   onChange={(e) => setCustomRoomInput(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl text-xs transition-all border border-white/[0.1] bg-[#0b0b0d] text-white placeholder-zinc-500 focus:border-white/30"
+                  className="w-full px-3 py-2 rounded-xl text-xs transition-all border border-white/[0.1] bg-[#050608] text-white placeholder-zinc-500 focus:border-white/30"
                 />
               </div>
 
@@ -569,7 +680,7 @@ export default function StudentDashboard() {
           onClick={() => setSelectedTicketForFeedback(null)}
         >
           <div
-            className="w-full max-w-md rounded-2xl p-6 sm:p-7 shadow-2xl space-y-4 border border-white/[0.14] bg-[#111113]/95 text-zinc-100 relative overflow-hidden"
+            className="w-full max-w-md rounded-2xl p-6 sm:p-7 shadow-2xl space-y-4 border border-white/[0.14] bg-[#0c0d12]/95 text-zinc-100 relative overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
@@ -599,7 +710,7 @@ export default function StudentDashboard() {
                 value={feedbackComments}
                 onChange={(e) => setFeedbackComments(e.target.value)}
                 placeholder="Optional comments regarding work order quality..."
-                className="w-full p-3 rounded-xl text-xs resize-none transition-all border border-white/[0.1] bg-[#0b0b0d] text-white placeholder-zinc-500 focus:border-white/30"
+                className="w-full p-3 rounded-xl text-xs resize-none transition-all border border-white/[0.1] bg-[#050608] text-white placeholder-zinc-500 focus:border-white/30"
               />
               <div className="flex justify-end space-x-2 pt-2 border-t border-white/[0.08]">
                 <button

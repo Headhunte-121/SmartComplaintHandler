@@ -94,7 +94,7 @@ export default function ResolutionNotesModal({
       }}
     >
       <div
-        className="w-full max-w-lg rounded-xl border border-white/[0.14] bg-[#111113]/95 p-6 text-zinc-100 relative overflow-hidden transform transition-all"
+        className="w-full max-w-lg rounded-3xl border border-white/[0.14] bg-[#0c0d12]/95 backdrop-blur-2xl p-6 shadow-[0_25px_60px_rgba(0,0,0,0.9),inset_0_1px_0_0_rgba(255,255,255,0.1)] text-zinc-100 relative overflow-hidden transform transition-all"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -211,7 +211,7 @@ export default function ResolutionNotesModal({
             <button
               type="submit"
               disabled={!isNotesValid || isSubmitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white border border-emerald-400/30 px-5 py-2 text-xs font-bold transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white border border-emerald-400/30 px-5 py-2 text-xs font-bold transition shadow-[0_2px_14px_rgba(16,185,129,0.3)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               {isSubmitting ? (
                 <span>Resolving Incident…</span>

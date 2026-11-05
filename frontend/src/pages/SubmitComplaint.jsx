@@ -229,36 +229,55 @@ export default function SubmitComplaint() {
       : (specificLocation || '').trim() || 'General Area';
 
   return (
-    <div className="min-h-screen text-zinc-100">
-      <header className="flex h-14 items-center justify-between gap-4 border-b border-white/[0.07] px-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <h1 className="text-[15px] font-semibold tracking-tight">New request</h1>
-          <span className="hidden sm:inline text-xs text-zinc-500">AI triage routes it to the right squad</span>
+    <div className="w-full min-h-screen bg-[#121317] text-zinc-100 font-sans antialiased selection:bg-[#ff5a36]/30 selection:text-white p-4 sm:p-6 lg:p-8 space-y-6 relative overflow-hidden">
+      {/* Subtle Specular Ambient */}
+      <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.03),transparent_60%)]" />
+
+      {/* Header Bar */}
+      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase border border-white/[0.1] bg-white/[0.04] text-zinc-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              Service Dispatch Active
+            </span>
+          </div>
+          <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+            Submit Maintenance Request
+          </h1>
+          <p className="text-xs text-zinc-400">
+            Specify the campus location and problem description. NLP triage auto-routes to the responsible squad.
+          </p>
         </div>
-        <div className="flex items-center gap-2">
+
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => setIsMapModalOpen(true)}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/[0.09] px-2.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.05] cursor-pointer"
+            className="px-3.5 py-2 rounded-xl border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.08] hover:border-white/30 text-white font-semibold text-xs transition cursor-pointer flex items-center gap-2 shadow-xs"
           >
-            <Compass size={13} /> Campus map
+            <Compass size={15} />
+            <span>Digital Twin Map</span>
           </button>
           <Link
             to="/student"
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/[0.09] px-2.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.05]"
+            className="px-3.5 py-2 rounded-xl border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 hover:text-white font-semibold text-xs transition flex items-center gap-2"
           >
-            My requests <ArrowRight size={13} />
+            <span>My Requests</span>
+            <ArrowRight size={14} />
           </Link>
         </div>
-      </header>
+      </div>
 
       {/* Main Workstation Layout */}
-      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
+      <div className="relative z-10 w-full">
         {/* Main Request Form */}
         <form
           onSubmit={handleSubmit}
-          className="w-full space-y-8"
+          className="w-full p-6 sm:p-8 space-y-6 rounded-2xl border border-white/[0.08] bg-gradient-to-b from-[#1b1d24] to-[#14151b] backdrop-blur-xl relative shadow-[0_20px_50px_rgba(0,0,0,0.5),inset_0_1px_0_0_rgba(255,255,255,0.08)] overflow-hidden"
         >
+          {/* Specular Top Rim */}
+          <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
 
           {error && (
             <div className="rounded-xl p-3.5 text-xs font-semibold border bg-rose-950/50 border-rose-500/40 text-rose-300 flex items-start gap-2 shadow-inner">
@@ -278,7 +297,7 @@ export default function SubmitComplaint() {
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <span className="w-7 h-7 rounded-xl bg-[#5e6ad2]/15 border border-[#5e6ad2]/30 text-[#aeb5f0] font-mono text-xs font-black flex items-center justify-center shadow-xs">
+                <span className="w-7 h-7 rounded-xl bg-[#ff5a36]/15 border border-[#ff5a36]/30 text-[#ff7a5c] font-mono text-xs font-black flex items-center justify-center shadow-xs">
                   1
                 </span>
                 <span className="text-sm font-black tracking-tight text-white">
@@ -287,13 +306,13 @@ export default function SubmitComplaint() {
               </div>
 
               {/* 3-Mode Segmented Pill Bar */}
-              <div className="inline-flex items-center p-1.5 rounded-lg border border-white/[0.1] bg-[#141416] gap-1 shadow-inner">
+              <div className="inline-flex items-center p-1.5 rounded-2xl border border-white/[0.1] bg-[#121317] gap-1 shadow-inner">
                 <button
                   type="button"
                   onClick={handleUseMySavedRoom}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
                     locationMode === 'MY_ROOM'
-                      ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/40'
+                      ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/40 shadow-[inset_0_1px_0_0_rgba(129,140,248,0.2)]'
                       : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                   }`}
                 >
@@ -305,7 +324,7 @@ export default function SubmitComplaint() {
                   onClick={() => setLocationMode('CUSTOM')}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
                     locationMode === 'CUSTOM'
-                      ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/40'
+                      ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/40 shadow-[inset_0_1px_0_0_rgba(129,140,248,0.2)]'
                       : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                   }`}
                 >
@@ -317,7 +336,7 @@ export default function SubmitComplaint() {
                   onClick={() => setLocationMode('BROWSE')}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
                     locationMode === 'BROWSE'
-                      ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/40'
+                      ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/40 shadow-[inset_0_1px_0_0_rgba(129,140,248,0.2)]'
                       : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                   }`}
                 >
@@ -329,9 +348,9 @@ export default function SubmitComplaint() {
 
             {/* MODE A: 1-Tap My Saved Room Card */}
             {locationMode === 'MY_ROOM' && (
-              <div className="p-5 rounded-lg border border-white/[0.1] bg-[#07080c] hover:border-white/20 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="p-5 rounded-2xl border border-white/[0.1] bg-[#07080c] hover:border-white/20 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
                 <div className="flex items-start sm:items-center gap-3.5">
-                  <div className="w-12 h-12 rounded-lg flex items-center justify-center shrink-0 border border-white/20 bg-white/[0.05] text-white shadow-inner">
+                  <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border border-white/20 bg-white/[0.05] text-white shadow-inner">
                     <HomeIcon size={22} />
                   </div>
                   <div>
@@ -382,7 +401,7 @@ export default function SubmitComplaint() {
 
             {/* MODE B: Custom Location / Area Input */}
             {locationMode === 'CUSTOM' && (
-              <div className="space-y-4 p-5 rounded-lg border border-white/[0.1] bg-[#07080c]">
+              <div className="space-y-4 p-5 rounded-2xl border border-white/[0.1] bg-[#07080c] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label htmlFor="customPlaceName" className="block text-xs font-semibold text-zinc-300 mb-1.5">
@@ -395,7 +414,7 @@ export default function SubmitComplaint() {
                       placeholder="e.g. Basketball Court, Cafeteria, Library 2nd Floor, Main Gate, OAT..."
                       value={customPlaceName}
                       onChange={(e) => setCustomPlaceName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.1] bg-[#141416] text-white placeholder-zinc-500 text-xs sm:text-sm focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.1] bg-[#121317] text-white placeholder-zinc-500 text-xs sm:text-sm focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
                     />
                     <p className="text-[11px] text-zinc-400 mt-1">
                       Type any custom spot, court, lab, lawn, or area across campus
@@ -412,7 +431,7 @@ export default function SubmitComplaint() {
                       placeholder="e.g. Near Water Cooler, Table #4, Entrance steps, Net #2..."
                       value={customPlaceSpot}
                       onChange={(e) => setCustomPlaceSpot(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.1] bg-[#141416] text-white placeholder-zinc-500 text-xs sm:text-sm focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.1] bg-[#121317] text-white placeholder-zinc-500 text-xs sm:text-sm focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
                     />
                     <p className="text-[11px] text-zinc-400 mt-1">
                       Helps maintenance technicians pinpoint the exact spot
@@ -437,7 +456,7 @@ export default function SubmitComplaint() {
 
             {/* MODE C: Hierarchical Dropdown Cascade with Custom Fillable Room */}
             {locationMode === 'BROWSE' && (
-              <div className="space-y-4 p-5 rounded-lg border border-white/[0.1] bg-[#07080c]">
+              <div className="space-y-4 p-5 rounded-2xl border border-white/[0.1] bg-[#07080c] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                   <div className="sm:col-span-2">
                     <div className="flex items-center justify-between mb-1.5">
@@ -457,18 +476,18 @@ export default function SubmitComplaint() {
                       id="buildingSelect"
                       value={building}
                       onChange={(e) => handleSelectBuilding(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.1] bg-[#141416] text-white text-xs sm:text-sm focus:outline-none focus:border-white/30"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.1] bg-[#121317] text-white text-xs sm:text-sm focus:outline-none focus:border-white/30"
                     >
-                      <optgroup label="Hostels" className="bg-[#141416] text-white">
+                      <optgroup label="Hostels" className="bg-[#121317] text-white">
                         {hostelsList.map((h) => (
-                          <option key={h.id} value={h.name} className="bg-[#141416] text-white">
+                          <option key={h.id} value={h.name} className="bg-[#121317] text-white">
                             {h.name}
                           </option>
                         ))}
                       </optgroup>
-                      <optgroup label="Academic, Labs & Campus" className="bg-[#141416] text-white">
+                      <optgroup label="Academic, Labs & Campus" className="bg-[#121317] text-white">
                         {nonHostelsList.map((b) => (
-                          <option key={b.id} value={b.name} className="bg-[#141416] text-white">
+                          <option key={b.id} value={b.name} className="bg-[#121317] text-white">
                             {b.name}
                           </option>
                         ))}
@@ -491,16 +510,16 @@ export default function SubmitComplaint() {
                           setSpecificLocation(nextRooms[0]);
                         }
                       }}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.1] bg-[#141416] text-white text-xs sm:text-sm focus:outline-none focus:border-white/30"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.1] bg-[#121317] text-white text-xs sm:text-sm focus:outline-none focus:border-white/30"
                     >
                       {availableFloors.length > 0 ? (
                         availableFloors.map((f) => (
-                          <option key={f.id} value={f.id} className="bg-[#141416] text-white">
+                          <option key={f.id} value={f.id} className="bg-[#121317] text-white">
                             {f.label}
                           </option>
                         ))
                       ) : (
-                        <option value="None" className="bg-[#141416] text-white">
+                        <option value="None" className="bg-[#121317] text-white">
                           None
                         </option>
                       )}
@@ -511,7 +530,7 @@ export default function SubmitComplaint() {
                     <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
                       Campus Zone
                     </label>
-                    <div className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.08] bg-[#141416] font-mono text-xs flex items-center justify-between text-zinc-300">
+                    <div className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.08] bg-[#121317] font-mono text-xs flex items-center justify-between text-zinc-300">
                       <span className="font-bold text-white">{activeBuildingObj?.mapPin?.badge || 'CAMPUS'}</span>
                       <span className="text-[11px] truncate max-w-[120px] text-zinc-500">{activeBuildingObj?.gps || 'Institutional Twin'}</span>
                     </div>
@@ -528,7 +547,7 @@ export default function SubmitComplaint() {
                       onChange={(e) => setSpecificLocation(e.target.value)}
                       list="browseRoomsList"
                       placeholder="e.g. 331, Room 204, Lab 3, Server Room, Balcony, Corridor..."
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.1] bg-[#141416] text-white placeholder-zinc-500 text-xs sm:text-sm focus:border-white/30 focus:outline-none"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-white/[0.1] bg-[#121317] text-white placeholder-zinc-500 text-xs sm:text-sm focus:border-white/30 focus:outline-none"
                     />
                     <datalist id="browseRoomsList">
                       {availableRooms.map((rm) => (
@@ -570,7 +589,7 @@ export default function SubmitComplaint() {
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <span className="w-7 h-7 rounded-xl bg-[#5e6ad2]/15 border border-[#5e6ad2]/30 text-[#aeb5f0] font-mono text-xs font-black flex items-center justify-center shadow-xs">
+                <span className="w-7 h-7 rounded-xl bg-[#ff5a36]/15 border border-[#ff5a36]/30 text-[#ff7a5c] font-mono text-xs font-black flex items-center justify-center shadow-xs">
                   2
                 </span>
                 <span className="text-sm font-black tracking-tight text-white">
@@ -602,7 +621,7 @@ export default function SubmitComplaint() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 disabled={submitting}
-                className="w-full px-4 py-3 rounded-xl border border-white/[0.09] bg-[#0e0e10] text-white placeholder-zinc-500 text-sm shadow-inner focus:border-[#5e6ad2]/70 focus:outline-none focus:ring-2 focus:ring-[#5e6ad2]/20 transition-all"
+                className="w-full px-4 py-3 rounded-xl border border-white/[0.09] bg-[#0e0f14] text-white placeholder-zinc-500 text-sm shadow-inner focus:border-[#ff5a36]/70 focus:outline-none focus:ring-2 focus:ring-[#ff5a36]/20 transition-all"
               />
             </div>
 
@@ -634,7 +653,7 @@ export default function SubmitComplaint() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-4 px-6 rounded-xl bg-[#5e6ad2] hover:bg-[#6e79e0] text-white font-extrabold text-sm border border-white/20 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-[#ff5a36] to-[#f04824] hover:from-[#ff6b4a] hover:to-[#ff5a36] text-white font-extrabold text-sm shadow-[0_4px_20px_rgba(240,72,36,0.35)] border border-white/20 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {submitting
               ? 'Submitting to Dispatch...'
@@ -655,7 +674,7 @@ export default function SubmitComplaint() {
             if (e.target === e.currentTarget) setIsMapModalOpen(false);
           }}
         >
-          <div className="border border-white/[0.14] rounded-lg w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden bg-[#111113]/95 text-zinc-100">
+          <div className="border border-white/[0.14] rounded-2xl shadow-2xl w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden bg-[#0c0d12]/95 text-zinc-100">
             <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between gap-3 shrink-0 bg-[#07080c]">
               <div>
                 <h2 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
@@ -671,7 +690,7 @@ export default function SubmitComplaint() {
                 <button
                   type="button"
                   onClick={() => setIsMapModalOpen(false)}
-                  className="px-3.5 py-1.5 rounded-xl bg-[#5e6ad2] hover:bg-[#6e79e0] text-white text-xs font-bold transition-all border border-white/20 cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#ff5a36] to-[#f04824] hover:from-[#ff6b4a] hover:to-[#ff5a36] text-white text-xs font-bold transition-all shadow-[0_2px_12px_rgba(240,72,36,0.3)] border border-white/20 cursor-pointer"
                 >
                   Confirm Selection
                 </button>
@@ -686,7 +705,7 @@ export default function SubmitComplaint() {
               </div>
             </div>
 
-            <div className="p-2 sm:p-3 overflow-y-auto flex-1 bg-[#141416]">
+            <div className="p-2 sm:p-3 overflow-y-auto flex-1 bg-[#121317]">
               <CampusMapSelector
                 flush={true}
                 selectedBuilding={activeBuildingObj?.name}

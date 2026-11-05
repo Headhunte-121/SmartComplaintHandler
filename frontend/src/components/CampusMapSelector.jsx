@@ -322,11 +322,11 @@ export default function CampusMapSelector({
       className={`relative select-none overflow-hidden transition-all bg-[#0e1117] ${
         flush
           ? 'w-full rounded-none border-y border-white/[0.08]'
-          : 'rounded-lg border border-white/[0.1]'
+          : 'rounded-2xl border border-white/[0.1] shadow-2xl'
       }`}
     >
       {/* Top Floating Search & Quick Filter Bar */}
-      <div className={`p-3.5 ${flush ? 'px-4 sm:px-8 lg:px-12' : ''} border-b border-white/[0.08] bg-[#111113]/95 space-y-2.5 text-zinc-100`}>
+      <div className={`p-3.5 ${flush ? 'px-4 sm:px-8 lg:px-12' : ''} border-b border-white/[0.08] bg-[#0c0d12]/95 backdrop-blur-xl space-y-2.5 text-zinc-100`}>
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           {/* Omni Search Input */}
           <div className="relative flex-1 min-w-[260px]">
@@ -351,7 +351,7 @@ export default function CampusMapSelector({
 
             {/* Live Search Dropdown */}
             {isSearchFocused && searchResults.length > 0 && (
-              <div className="absolute left-0 right-0 mt-2 border border-white/[0.1] rounded-lg overflow-hidden z-40 divide-y divide-white/[0.06] bg-[#111113] text-zinc-100 max-h-72 overflow-y-auto">
+              <div className="absolute left-0 right-0 mt-2 border border-white/[0.1] rounded-2xl shadow-2xl overflow-hidden z-40 divide-y divide-white/[0.06] bg-[#0c0d12] text-zinc-100 max-h-72 overflow-y-auto">
                 <div className="px-3.5 py-1.5 text-[10px] font-mono uppercase tracking-wider flex items-center justify-between bg-[#07080c] text-zinc-400">
                   <span>Digital Twin Matches ({searchResults.length})</span>
                   <span className="text-emerald-400 font-semibold">Click to fly to spot</span>
@@ -399,8 +399,8 @@ export default function CampusMapSelector({
                 }}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all shrink-0 cursor-pointer border ${
                   activeBuildingId === chip.id
-                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-blue-400/30'
-                    : 'bg-[#111113]/90 text-zinc-300 border-white/[0.1] hover:border-indigo-500/30 hover:bg-indigo-500/10 hover:text-indigo-200'
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-blue-400/30 shadow-[0_2px_10px_rgba(59,130,246,0.3)]'
+                    : 'bg-[#0c0d12]/90 text-zinc-300 border-white/[0.1] hover:border-indigo-500/30 hover:bg-indigo-500/10 hover:text-indigo-200'
                 }`}
               >
                 <span className="flex items-center gap-1.5">
@@ -447,7 +447,7 @@ export default function CampusMapSelector({
 
         {buildings.length === 0 && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/20 backdrop-blur-2xs z-30 pointer-events-none">
-            <div className="flex items-center gap-3 px-4 py-2.5 rounded-lg bg-zinc-900/90 text-zinc-100 border border-zinc-700">
+            <div className="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-zinc-900/90 text-zinc-100 border border-zinc-700 shadow-xl">
               <div className="w-3.5 h-3.5 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
               <span className="text-xs font-medium tracking-wide">Connecting to campus database...</span>
             </div>
@@ -457,7 +457,7 @@ export default function CampusMapSelector({
         {/* Floating Camera & Layer Controls Toolbar */}
         <div className="absolute top-4 left-4 z-20 flex flex-col gap-2">
           {/* Zoom Buttons */}
-          <div className="p-1 rounded-lg border border-white/[0.1] flex flex-col items-center bg-[#111113]/95 text-white">
+          <div className="p-1 rounded-2xl border border-white/[0.1] shadow-2xl flex flex-col items-center backdrop-blur-xl bg-[#0c0d12]/95 text-white">
             <button
               type="button"
               title="Zoom In (or use mouse scroll / + key)"
@@ -486,7 +486,7 @@ export default function CampusMapSelector({
           </div>
 
           {/* Quick Layer Toggles */}
-          <div className="p-1 rounded-lg border border-white/[0.1] flex flex-col items-center gap-1 bg-[#111113]/95 text-white">
+          <div className="p-1 rounded-2xl border border-white/[0.1] shadow-2xl flex flex-col items-center gap-1 backdrop-blur-xl bg-[#0c0d12]/95 text-white">
             <button
               type="button"
               title={showLabels ? 'Hide Building Labels' : 'Show Building Labels'}
@@ -516,7 +516,7 @@ export default function CampusMapSelector({
 
         {/* Live Hover Telemetry Tooltip (Bottom Left) */}
         <div className="absolute bottom-3 left-3 z-20 pointer-events-none">
-          <div className="px-3.5 py-1.5 rounded-xl border text-[11px] flex items-center gap-2 bg-[#111113]/90 border-white/[0.1] text-zinc-300">
+          <div className="px-3.5 py-1.5 rounded-xl border text-[11px] flex items-center gap-2 backdrop-blur-xl shadow-lg bg-[#0c0d12]/90 border-white/[0.1] text-zinc-300">
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
             {hoveredBuildingObj ? (
               <span>
@@ -535,9 +535,9 @@ export default function CampusMapSelector({
 
         {/* Interactive Floating Building Place Card */}
         {showPlaceCard && activeBuildingObj && (
-          <div className="absolute top-4 right-4 bottom-4 w-80 sm:w-96 max-w-[92vw] z-30 flex flex-col rounded-lg border border-white/[0.1] overflow-hidden transition-all duration-300 animate-in fade-in slide-in-from-right-4 bg-[#111113]/95 text-zinc-100">
+          <div className="absolute top-4 right-4 bottom-4 w-80 sm:w-96 max-w-[92vw] z-30 flex flex-col rounded-2xl border border-white/[0.1] shadow-2xl overflow-hidden transition-all duration-300 animate-in fade-in slide-in-from-right-4 backdrop-blur-xl bg-[#0c0d12]/95 text-zinc-100">
             {/* Card Header */}
-            <div className="p-4 border-b border-white/[0.08] flex items-start justify-between gap-3 bg-[#111113]">
+            <div className="p-4 border-b border-white/[0.08] flex items-start justify-between gap-3 bg-[#0c0d12]">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-mono text-[10px] font-bold tracking-wider">
@@ -609,7 +609,7 @@ export default function CampusMapSelector({
                           onClick={() => setInspectorFloor(fl.id)}
                           className={`px-2 py-1.5 rounded-xl text-xs font-semibold text-center transition-all cursor-pointer border ${
                             isActive
-                              ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-blue-400/30'
+                              ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-blue-400/30 shadow-[0_2px_10px_rgba(59,130,246,0.3)]'
                               : 'bg-[#07080c] text-zinc-300 border-white/[0.08] hover:border-white/20 hover:bg-white/[0.04] hover:text-white'
                           }`}
                         >
@@ -661,7 +661,7 @@ export default function CampusMapSelector({
             </div>
 
             {/* Card Action Footer */}
-            <div className="p-3.5 border-t border-white/[0.08] bg-[#111113] flex items-center justify-between gap-2">
+            <div className="p-3.5 border-t border-white/[0.08] bg-[#0c0d12] flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -686,7 +686,7 @@ export default function CampusMapSelector({
                   }
                   setShowPlaceCard(false);
                 }}
-                className="px-4 py-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 border border-blue-400/30"
+                className="px-4 py-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-[0_2px_12px_rgba(59,130,246,0.25)] border border-blue-400/30"
               >
                 <MapPin size={13} className="shrink-0" />
                 <span>Confirm Location</span>

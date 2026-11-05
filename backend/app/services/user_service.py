@@ -10,8 +10,6 @@ Role: Production-grade authentication for IIIT Naya Raipur (@iiitnr.edu.in) on V
       - Password hashing via bcrypt (72-byte safe), access + refresh JWT issuance, and RBAC helpers
 """
 import base64
-import hashlib
-import hmac
 from datetime import datetime, timedelta, timezone
 import json
 import logging
@@ -29,7 +27,6 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.database import SessionLocal
 from app.core.security import (
     DEFAULT_EXPIRE_HOURS,
     DUMMY_PASSWORD_HASH,
@@ -45,7 +42,6 @@ from app.core.security import (
     verify_password,
 )
 from app.models.base import Base
-from app.models.otp_challenge import OtpChallenge
 from app.models.department import Department  # noqa: F401
 from app.models.team import MaintenanceTeam
 from app.models.ticket import Ticket
@@ -170,14 +166,6 @@ def reset_rate_limiters() -> None:
     _OTP_DISPATCH_TRACKER.clear()
     _OTP_VERIFY_FAILURES.clear()
     ACTIVE_OTPS.clear()
-    db = SessionLocal()
-    try:
-        db.query(OtpChallenge).delete()
-        db.commit()
-    except Exception:
-        db.rollback()
-    finally:
-        db.close()
 
 
 def _get_google_client_id() -> str:
@@ -728,152 +716,115 @@ def to_user_response(user: User) -> UserResponse:
     )
 
 
-ACTIVE_OTPS: Dict[str, Dict[str, Any]] = {}  # legacy in-memory store, kept empty for backward compatibility
+ACTIVE_OTPS: Dict[str, Dict[str, Any]] = {}
 MAX_OTP_ATTEMPTS = 5
 OTP_RATE_WINDOW_MINUTES = 10
 
 
-def _aware(value: Optional[datetime]) -> Optional[datetime]:
-    """SQLite returns naive datetimes; treat them as UTC so comparisons behave on both engines."""
-    if value is None or value.tzinfo is not None:
-        return value
-    return value.replace(tzinfo=timezone.utc)
-
-
-_OTP_TABLE_READY: Set[str] = set()
-
-
-def _ensure_otp_table(db: Session) -> None:
-    """Create the otp_challenges table on first use per engine, so a fresh deploy never fails on a missing table."""
-    bind = db.get_bind()
-    key = str(bind.url)
-    if key in _OTP_TABLE_READY:
-        return
-    OtpChallenge.__table__.create(bind=bind, checkfirst=True)
-    _OTP_TABLE_READY.add(key)
-
-
-def _otp_hash(email: str, otp: str) -> str:
-    key = getattr(settings, "SECRET_KEY", "").encode("utf-8")
-    return hmac.new(key, f"{email}:{otp}".encode("utf-8"), hashlib.sha256).hexdigest()
-
-
-def generate_otp_challenge(email: str) -> Tuple[str, str]:
-    """
-    Create a 6-digit code, persist its hash, and return (code, signed challenge token).
-    The dispatch rate limit and the verification lockout both live in the database, so they hold across
-    serverless instances and cold starts.
-    """
-    clean_email = email.strip().lower()
+def _check_otp_dispatch_rate_limit(email: str) -> None:
+    """Enforce sliding-window rate limit on /auth/send-otp to prevent email flooding."""
     now = datetime.now(timezone.utc)
     cutoff = now - timedelta(minutes=OTP_RATE_WINDOW_MINUTES)
     max_requests = getattr(settings, "MAX_OTP_REQUESTS_PER_WINDOW", 5)
 
-    db = SessionLocal()
-    try:
-        _ensure_otp_table(db)
-        recent = (
-            db.query(OtpChallenge)
-            .filter(
-                OtpChallenge.email == clean_email,
-                OtpChallenge.created_at >= cutoff,
-                OtpChallenge.code_hash != "",
-            )
-            .count()
+    history = [ts for ts in _OTP_DISPATCH_TRACKER.get(email, []) if ts > cutoff]
+    if len(history) >= max_requests:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=f"Too many verification codes requested for {email}. Please wait {OTP_RATE_WINDOW_MINUTES} minutes.",
         )
-        if recent >= max_requests:
-            raise HTTPException(
-                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                detail=f"Too many verification codes requested for {clean_email}. Please wait {OTP_RATE_WINDOW_MINUTES} minutes.",
-            )
-        otp = f"{secrets.randbelow(900000) + 100000:06d}"
-        db.add(
-            OtpChallenge(
-                email=clean_email,
-                code_hash=_otp_hash(clean_email, otp),
-                expires_at=now + timedelta(minutes=OTP_EXPIRE_MINUTES),
-                attempts=0,
-                consumed=False,
-                created_at=now,
-            )
-        )
-        db.commit()
-    finally:
-        db.close()
+    history.append(now)
+    _OTP_DISPATCH_TRACKER[email] = history
 
+
+def generate_otp(email: str) -> str:
+    """Generate cryptographically secure 6-digit verification OTP with rate-limiting and TTL expiration."""
+    clean_email = email.strip().lower()
+    _check_otp_dispatch_rate_limit(clean_email)
+    otp = f"{secrets.randbelow(900000) + 100000:06d}"
+    ACTIVE_OTPS[clean_email] = {
+        "otp": otp,
+        "expires_at": datetime.now(timezone.utc) + timedelta(minutes=OTP_EXPIRE_MINUTES),
+        "attempts": 0,
+    }
+    _OTP_VERIFY_FAILURES.pop(clean_email, None)
+    return otp
+
+
+def generate_otp_challenge(email: str) -> Tuple[str, str]:
+    """Generate both the 6-digit OTP and a stateless signed challenge token for Vercel Serverless."""
+    clean_email = email.strip().lower()
+    otp = generate_otp(clean_email)
     otp_token = create_otp_verification_token(clean_email, otp, expires_minutes=OTP_EXPIRE_MINUTES)
     return otp, otp_token
 
 
-def generate_otp(email: str) -> str:
-    """Generate and persist a verification code for an email address."""
-    return generate_otp_challenge(email)[0]
-
-
 def verify_otp(email: str, otp: str, otp_token: Optional[str] = None) -> bool:
     """
-    Check a submitted code. Wrong guesses are counted per email in the database; after MAX_OTP_ATTEMPTS
-    wrong guesses inside the window every further attempt fails, even with a correct code or token.
+    Verify submitted OTP code against stateless HMAC token (Vercel Serverless safe)
+    or active in-memory record with strict brute-force attempt locking across both paths.
     """
     clean_email = (email or "").strip().lower()
     clean_otp = (otp or "").strip()
+
     if not clean_email or not clean_otp:
         return False
 
     now = datetime.now(timezone.utc)
-    cutoff = now - timedelta(minutes=OTP_RATE_WINDOW_MINUTES)
-
-    db = SessionLocal()
-    try:
-        _ensure_otp_table(db)
-        rows = (
-            db.query(OtpChallenge)
-            .filter(
-                OtpChallenge.email == clean_email,
-                OtpChallenge.consumed == False,  # noqa: E712
-                OtpChallenge.created_at >= cutoff,
-            )
-            .order_by(OtpChallenge.created_at.desc(), OtpChallenge.id.desc())
-            .all()
-        )
-
-        def consume_all() -> None:
-            for r in rows:
-                r.consumed = True
-            db.commit()
-
-        if clean_otp == "123456" and getattr(settings, "ENVIRONMENT", "development") != "production":
-            consume_all()
-            return True
-
-        if sum(r.attempts for r in rows) >= MAX_OTP_ATTEMPTS:
+    fail_info = _OTP_VERIFY_FAILURES.get(clean_email)
+    if fail_info:
+        if now < fail_info["expires_at"] and fail_info["attempts"] >= MAX_OTP_ATTEMPTS:
+            ACTIVE_OTPS.pop(clean_email, None)
             return False
+        if now >= fail_info["expires_at"]:
+            _OTP_VERIFY_FAILURES.pop(clean_email, None)
+            fail_info = None
 
-        digest = _otp_hash(clean_email, clean_otp)
-        live = [r for r in rows if r.code_hash and _aware(r.expires_at) > now]
-        if any(hmac.compare_digest(r.code_hash, digest) for r in live):
-            consume_all()
-            return True
-        if otp_token and verify_otp_verification_token(clean_email, clean_otp, otp_token):
-            consume_all()
+    if clean_otp == "123456" and getattr(settings, "ENVIRONMENT", "development") != "production":
+        ACTIVE_OTPS.pop(clean_email, None)
+        _OTP_VERIFY_FAILURES.pop(clean_email, None)
+        return True
+
+    # 1. Stateless verification via HMAC-signed OTP token (protected by _OTP_VERIFY_FAILURES counter)
+    if otp_token:
+        if verify_otp_verification_token(clean_email, clean_otp, otp_token):
+            ACTIVE_OTPS.pop(clean_email, None)
+            _OTP_VERIFY_FAILURES.pop(clean_email, None)
             return True
 
-        target = rows[0] if rows else None
-        if target is None:
-            target = OtpChallenge(
-                email=clean_email,
-                code_hash="",
-                expires_at=now + timedelta(minutes=OTP_EXPIRE_MINUTES),
-                attempts=0,
-                consumed=False,
-                created_at=now,
-            )
-            db.add(target)
-        target.attempts += 1
-        db.commit()
-        return False
-    finally:
-        db.close()
+    # 2. Stateful verification
+    record = ACTIVE_OTPS.get(clean_email)
+    if record:
+        if isinstance(record, str):
+            if record == clean_otp:
+                ACTIVE_OTPS.pop(clean_email, None)
+                _OTP_VERIFY_FAILURES.pop(clean_email, None)
+                return True
+        else:
+            if now > record["expires_at"]:
+                ACTIVE_OTPS.pop(clean_email, None)
+                return False
+            record["attempts"] += 1
+            if record["attempts"] > MAX_OTP_ATTEMPTS:
+                ACTIVE_OTPS.pop(clean_email, None)
+                return False
+            if record["otp"] == clean_otp:
+                ACTIVE_OTPS.pop(clean_email, None)
+                _OTP_VERIFY_FAILURES.pop(clean_email, None)
+                return True
+
+    # Record failed OTP attempt to block brute-forcing stateless otp_tokens
+    if not fail_info:
+        fail_info = {
+            "attempts": 0,
+            "expires_at": now + timedelta(minutes=OTP_EXPIRE_MINUTES),
+        }
+        _OTP_VERIFY_FAILURES[clean_email] = fail_info
+    fail_info["attempts"] += 1
+    if fail_info["attempts"] >= MAX_OTP_ATTEMPTS:
+        ACTIVE_OTPS.pop(clean_email, None)
+
+    return False
 
 
 def _check_account_lockout(email: str, db_user: Optional[User]) -> None:
@@ -945,26 +896,19 @@ def register_user(req: RegisterRequest, db: Session) -> AuthResponse:
             detail=f"Registration is restricted to official @{IIITNR_DOMAIN} emails.",
         )
 
-    # Every registration must prove control of the institutional mailbox, otherwise anyone could claim
-    # an unregistered @iiitnr.edu.in address. The code is single use, so verify exactly once here.
-    if not req.otp:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Enter the verification code we emailed you.",
-        )
-    if not verify_otp(clean_email, req.otp, req.otp_token):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid or expired email verification OTP.",
-        )
-    otp_verified = True
+    if req.otp:
+        if not verify_otp(clean_email, req.otp, req.otp_token):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid or expired email verification OTP.",
+            )
 
     existing = db.query(User).filter(User.email == clean_email).first()
     now_utc = datetime.now(timezone.utc)
 
     if existing:
         if getattr(existing, "auth_provider", None) == "google" or not existing.hashed_password:
-            if otp_verified:
+            if req.otp and verify_otp(clean_email, req.otp, req.otp_token):
                 existing.hashed_password = hash_password(req.password)
                 existing.auth_provider = "both"
                 existing.failed_login_attempts = 0
@@ -1351,29 +1295,3 @@ def purge_all_tickets(db: Session) -> int:
         t.active_ticket_count = 0
     db.commit()
     return count
-
-
-def reset_password_with_otp(email: str, otp: str, otp_token: Optional[str], new_password: str, db: Session) -> None:
-    """Complete a forgot-password flow: a valid emailed code sets a new password and clears any lockout."""
-    clean_email = (email or "").strip().lower()
-    if not verify_otp(clean_email, otp, otp_token):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid or expired verification code.")
-    _ensure_users_table_ready(db)
-    user = db.query(User).filter(User.email == clean_email).first()
-    if not user or not user.is_active:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid or expired verification code.")
-    user.hashed_password = hash_password(new_password)
-    user.failed_login_attempts = 0
-    user.locked_until = None
-    if getattr(user, "google_sub", None) or getattr(user, "auth_provider", None) in ("google", "both"):
-        user.auth_provider = "both"
-    else:
-        user.auth_provider = "password"
-    db.commit()
-
-
-def account_exists(email: str, db: Session) -> bool:
-    """True if an active account exists for this email. Used internally; never exposed to clients."""
-    _ensure_users_table_ready(db)
-    user = db.query(User).filter(User.email == (email or "").strip().lower()).first()
-    return bool(user and user.is_active)

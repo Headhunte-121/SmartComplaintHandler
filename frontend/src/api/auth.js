@@ -152,20 +152,9 @@ export function isUndergradHostelStudent(email) {
   return activeYears.includes(year);
 }
 
-export async function sendOTP(email, purpose = 'register') {
+export async function sendOTP(email) {
   const response = await apiClient.post('/auth/send-otp', {
     email: email.trim().toLowerCase(),
-    purpose,
-  });
-  return response.data;
-}
-
-export async function resetPassword({ email, otp, otpToken, newPassword }) {
-  const response = await apiClient.post('/auth/reset-password', {
-    email: email.trim().toLowerCase(),
-    otp: otp.trim(),
-    otp_token: otpToken || undefined,
-    new_password: newPassword,
   });
   return response.data;
 }

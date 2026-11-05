@@ -7,11 +7,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
 import Layout from '../components/Layout';
-import CampusTwinMap from '../components/campusTwin/CampusTwinMap';
-import DesignKit from '../pages/DesignKit';
-import ForgotPassword from '../pages/ForgotPassword';
-import Settings from '../pages/Settings';
-import { Button } from '../components/ui';
+import Home from '../pages/Home';
 import SubmitComplaint from '../pages/SubmitComplaint';
 import TrackTicket from '../pages/TrackTicket';
 import AdminDashboard from '../pages/AdminDashboard';
@@ -120,13 +116,27 @@ function ProtectedRoute({ children, allowedRoles, fallbackRoute = '/student' }) 
 
 function NotFound() {
   return (
-    <div className="cd-root mx-auto flex min-h-[60vh] max-w-sm flex-col items-center justify-center px-6 text-center">
-      <p className="font-mono text-xs text-muted">404</p>
-      <h1 className="mt-2 text-lg font-semibold tracking-tight">Page not found</h1>
-      <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
-        That address does not exist, or it moved. Head back and try again.
-      </p>
-      <Button to="/" variant="primary" className="mt-5">Go home</Button>
+    <div className="text-center py-20 space-y-5 animate-fade-in max-w-md mx-auto">
+      <div className="w-16 h-16 mx-auto rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 text-2xl font-black">
+        404
+      </div>
+      <div className="space-y-1">
+        <h2 className="text-2xl font-black text-slate-900">Resource Not Found</h2>
+        <p className="text-xs text-slate-500 leading-relaxed">
+          The requested service URL was not located on the Campus Facilities service desk directory.
+        </p>
+      </div>
+      <div className="pt-2">
+        <Link
+          to="/"
+          className="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#A7AD89] hover:bg-[#8C906D] text-[#0A110D] font-bold text-xs rounded-xl shadow-xs transition-colors"
+        >
+          <span>Return to Facilities Home</span>
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
+        </Link>
+      </div>
     </div>
   );
 }
@@ -137,10 +147,8 @@ export default function AppRouter() {
       <div className="modern-app min-h-screen">
       <Routes>
         {/* Standalone Authentication & Onboarding Pages (NO Navbar / Footer) */}
-        {import.meta.env.DEV && <Route path="/design" element={<DesignKit />} />}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/residence-info" element={<ResidenceInfo />} />
         <Route path="/residence" element={<ResidenceInfo />} />
         <Route path="/onboarding" element={<ResidenceInfo />} />
@@ -151,8 +159,7 @@ export default function AppRouter() {
           <Route index element={<RoleHomeRedirect />} />
 
           {/* Institutional Campus Map & Digital Twin Locator */}
-          <Route path="map" element={<CampusTwinMap />} />
-          <Route path="settings" element={<Settings />} />
+          <Route path="map" element={<Home />} />
 
           {/* Grievance Submission */}
           <Route

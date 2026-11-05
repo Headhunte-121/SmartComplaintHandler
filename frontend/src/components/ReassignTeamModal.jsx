@@ -58,7 +58,7 @@ export default function ReassignTeamModal({ isOpen, ticket, onClose, onReassigne
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4 animate-fade-in">
-      <div className="w-full max-w-lg rounded-xl border border-white/[0.14] bg-[#111113]/95 p-6 text-zinc-100 relative overflow-hidden transform transition-all">
+      <div className="w-full max-w-lg rounded-3xl border border-white/[0.14] bg-[#0c0d12]/95 backdrop-blur-2xl p-6 shadow-[0_25px_60px_rgba(0,0,0,0.9),inset_0_1px_0_0_rgba(255,255,255,0.1)] text-zinc-100 relative overflow-hidden transform transition-all">
         {/* Header */}
         <div className="flex items-start justify-between border-b border-white/[0.08] pb-4">
           <div>
@@ -113,7 +113,7 @@ export default function ReassignTeamModal({ isOpen, ticket, onClose, onReassigne
                     onClick={() => setSelectedTeamId(s.team_id)}
                     className={`w-full flex items-center justify-between rounded-xl border p-2.5 text-left transition cursor-pointer ${
                       isSelected
-                        ? 'border-white/30 bg-white/[0.12] text-white ring-1 ring-white/20'
+                        ? 'border-white/30 bg-white/[0.12] text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.15)] ring-1 ring-white/20'
                         : 'border-white/[0.07] bg-white/[0.02] text-slate-300 hover:border-white/[0.15] hover:bg-white/[0.04]'
                     }`}
                   >
@@ -147,7 +147,7 @@ export default function ReassignTeamModal({ isOpen, ticket, onClose, onReassigne
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="e.g. Original squad overloaded; specialized three-phase electrical tools needed..."
-              className="w-full rounded-xl border border-white/[0.1] bg-[#0b0b0d] p-3 text-xs text-white placeholder:text-slate-600 outline-none focus:border-white/40 focus:ring-1 focus:ring-white/20 resize-none transition"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#050608] p-3 text-xs text-white placeholder:text-slate-600 outline-none focus:border-white/40 focus:ring-1 focus:ring-white/20 resize-none transition"
             />
           </div>
 
@@ -164,7 +164,7 @@ export default function ReassignTeamModal({ isOpen, ticket, onClose, onReassigne
             <button
               type="submit"
               disabled={submitting || reason.trim().length < 5 || !selectedTeamId}
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2 text-xs font-bold text-black hover:bg-zinc-200 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2 text-xs font-bold text-black shadow-[0_2px_12px_rgba(255,255,255,0.15)] hover:bg-zinc-200 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               {submitting ? (
                 <span>Reassigning…</span>

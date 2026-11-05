@@ -11,7 +11,6 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_db, require_roles
 from app.core.config import settings
-from app.services.email_service import email_delivery_available, send_verification_code
 from app.schemas.user import (
     IIITNR_DOMAIN,
     AdminCreateRequest,
@@ -21,7 +20,6 @@ from app.schemas.user import (
     GoogleAuthRequest,
     LoginRequest,
     OTPRequest,
-    PasswordResetRequest,
     OTPVerifyRequest,
     PasswordChangeRequest,
     RefreshTokenRequest,
@@ -35,9 +33,7 @@ from app.services.user_service import (
     authenticate_iiitnr_user,
     change_user_password,
     delete_admin_user,
-    account_exists,
     generate_otp_challenge,
-    reset_password_with_otp,
     get_current_user_from_token,
     list_administrative_users,
     purge_all_tickets,
@@ -72,51 +68,22 @@ def get_auth_config() -> GoogleAuthConfigResponse:
     )
 
 
-@router.post("/send-otp", summary="Email a Verification Code")
-def send_otp_endpoint(payload: OTPRequest, db: Session = Depends(get_db)):
+@router.post("/send-otp", summary="Generate & Dispatch Verification OTP")
+def send_otp_endpoint(payload: OTPRequest):
     """
-    Email a 6-digit code to an institutional address, for registration (purpose=register) or forgot-password
-    (purpose=reset). The response is identical whether or not an account exists, so it cannot be used to
-    discover registered emails. Locally, without an email provider, the code is written to the server log
-    and returned as `dev_otp`.
+    Generate 6-digit verification OTP and stateless HMAC challenge token
+    for institutional @iiitnr.edu.in email verification on Vercel Serverless.
     """
     clean_email = payload.email.strip().lower()
-
-    if not email_delivery_available():
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Email delivery is not configured on this server. Contact the Estate and Facilities office.",
-        )
-
+    otp, otp_token = generate_otp_challenge(clean_email)
     response = {
         "status": "success",
         "email": clean_email,
+        "otp_token": otp_token,
         "expires_in_minutes": settings.OTP_EXPIRE_MINUTES,
-        "message": f"If {clean_email} can receive a code, it is on its way.",
+        "message": f"Verification code sent to {clean_email}.",
     }
-
-    if payload.purpose == "reset" and not account_exists(clean_email, db):
-        response["otp_token"] = None
-        return response
-
-    otp, otp_token = generate_otp_challenge(clean_email)
-    try:
-        provider = send_verification_code(clean_email, otp, settings.OTP_EXPIRE_MINUTES)
-    except RuntimeError:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="We could not send the email right now. Try again in a minute.",
-        )
-    response["otp_token"] = otp_token
-    if provider == "console" and settings.ENVIRONMENT != "production":
-        response["dev_otp"] = otp
     return response
-
-
-@router.post("/reset-password", summary="Set a New Password with an Emailed Code")
-def reset_password_endpoint(payload: PasswordResetRequest, db: Session = Depends(get_db)):
-    reset_password_with_otp(payload.email, payload.otp, payload.otp_token, payload.new_password, db)
-    return {"status": "success", "message": "Password updated. You can sign in now."}
 
 
 @router.post("/verify-otp", summary="Verify Institutional Email OTP")

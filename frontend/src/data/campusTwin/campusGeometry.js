@@ -124,7 +124,7 @@ export const EXACT_BUILDING_POLYGONS = {
     "cy": 235.9,
     "w": 115.2,
     "h": 112.6,
-    "color": "#4b56b8",
+    "color": "#4f46e5",
     "badge": "BH-3",
     "wings": [
       {

@@ -90,7 +90,7 @@ export default function SetPasswordModal({ isOpen, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fade-in">
-      <div className="rounded-xl max-w-md w-full p-6 sm:p-7 space-y-5 border border-white/[0.14] bg-[#111113]/95 text-zinc-100 relative overflow-hidden">
+      <div className="rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-5 border border-white/[0.14] bg-[#0c0d12]/95 text-zinc-100 shadow-[0_25px_60px_rgba(0,0,0,0.9),inset_0_1px_0_0_rgba(255,255,255,0.1)] relative overflow-hidden">
         {/* Top Specular Rim */}
         <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
 
@@ -153,7 +153,7 @@ export default function SetPasswordModal({ isOpen, onClose }) {
                   setError(null);
                 }}
                 placeholder="Enter current password"
-                className="w-full rounded-xl border border-white/[0.1] bg-[#0b0b0d] text-white placeholder-zinc-500 px-3.5 py-2.5 text-xs font-mono focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
+                className="w-full rounded-xl border border-white/[0.1] bg-[#050608] text-white placeholder-zinc-500 px-3.5 py-2.5 text-xs font-mono focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
               />
             </div>
           )}
@@ -181,7 +181,7 @@ export default function SetPasswordModal({ isOpen, onClose }) {
                 setError(null);
               }}
               placeholder="Minimum 6 characters"
-              className="w-full rounded-xl border border-white/[0.1] bg-[#0b0b0d] text-white placeholder-zinc-500 px-3.5 py-2.5 text-xs font-mono focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#050608] text-white placeholder-zinc-500 px-3.5 py-2.5 text-xs font-mono focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
             />
 
             {/* Strength meter */}
@@ -219,7 +219,7 @@ export default function SetPasswordModal({ isOpen, onClose }) {
                 setError(null);
               }}
               placeholder="Repeat password"
-              className="w-full rounded-xl border border-white/[0.1] bg-[#0b0b0d] text-white placeholder-zinc-500 px-3.5 py-2.5 text-xs font-mono focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#050608] text-white placeholder-zinc-500 px-3.5 py-2.5 text-xs font-mono focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
             />
           </div>
 
@@ -234,7 +234,7 @@ export default function SetPasswordModal({ isOpen, onClose }) {
             <button
               type="submit"
               disabled={loading || success}
-              className="px-5 py-2 rounded-xl bg-white hover:bg-zinc-200 text-black text-xs font-bold border border-white/30 cursor-pointer transition-all disabled:opacity-50"
+              className="px-5 py-2 rounded-xl bg-white hover:bg-zinc-200 text-black text-xs font-bold shadow-[0_2px_12px_rgba(255,255,255,0.12)] border border-white/30 cursor-pointer transition-all disabled:opacity-50"
             >
               {loading ? 'Saving...' : isGoogleOnly ? 'Create Password' : 'Save Changes'}
             </button>

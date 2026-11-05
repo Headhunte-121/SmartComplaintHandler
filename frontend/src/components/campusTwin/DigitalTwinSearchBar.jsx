@@ -44,7 +44,7 @@ export default function DigitalTwinSearchBar({
                 setIsSearchFocused(true);
               }}
               placeholder="Search or Auto-Detect any Building, Lab, Room No., or Hostel (e.g. '303', '131C', 'VLSI', 'AIDL', 'Auditorium', 'Canteen', 'A-204')..."
-              className="w-full px-4 py-2.5 pl-10 rounded-lg bg-slate-950 border border-slate-700/80 text-white text-xs sm:text-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-400 transition-all font-sans"
+              className="w-full px-4 py-2.5 pl-10 rounded-2xl bg-slate-950 border border-slate-700/80 text-white text-xs sm:text-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-400 transition-all font-sans"
             />
             <Search size={14} className="absolute left-3.5 top-3 text-zinc-400" />
             {searchQuery && (
@@ -86,7 +86,7 @@ export default function DigitalTwinSearchBar({
 
         {/* Live Search & Auto-Detect Dropdown */}
         {isSearchFocused && searchResults.length > 0 && (
-          <div className="absolute left-0 right-0 mt-2 bg-slate-950 border border-slate-700 rounded-lg overflow-hidden z-30 divide-y divide-slate-800/80 max-h-80 overflow-y-auto">
+          <div className="absolute left-0 right-0 mt-2 bg-slate-950 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden z-30 divide-y divide-slate-800/80 max-h-80 overflow-y-auto">
             <div className="px-3.5 py-2 bg-slate-900/90 text-[10px] font-mono uppercase tracking-wider text-slate-400 flex items-center justify-between">
               <span>Matched Digital Twin Locations ({searchResults.length})</span>
               <span className="text-sky-400">Click to Auto-Pan & Show Floor/Room Details</span>

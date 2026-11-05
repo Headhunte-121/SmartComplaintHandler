@@ -28,7 +28,7 @@ export default function DigitalTwinInspector({
   return (
     <div className="space-y-3">
       {/* Active Zone Telemetry & Legend Bar */}
-      <div className="p-3.5 rounded-lg bg-slate-950/95 border border-slate-800 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-3">
+      <div className="p-3.5 rounded-2xl bg-slate-950/95 border border-slate-800 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 font-mono text-[10px] font-bold">
@@ -74,7 +74,7 @@ export default function DigitalTwinInspector({
 
       {/* Floor, Room & Lab Explorer Drawer */}
       {activeBuildingObj && (
-        <div className="p-4 rounded-lg bg-slate-900/90 border border-slate-800 text-white space-y-3">
+        <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 text-white space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
             <div className="flex items-center space-x-2.5">
               <div className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/[0.1] text-zinc-300 flex items-center justify-center">
@@ -163,7 +163,7 @@ export default function DigitalTwinInspector({
 
       {/* Super Admin Zone Editor Drawer */}
       {isSuperAdmin && isEditMode && editingBuilding && (
-        <div className="p-4 rounded-lg bg-slate-950 border border-amber-500/40 text-white space-y-3 text-xs">
+        <div className="p-4 rounded-2xl bg-slate-950 border border-amber-500/40 text-white space-y-3 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
             <span className="font-bold text-amber-300">
               Editing Digital Twin Zone: {editingBuilding.name}

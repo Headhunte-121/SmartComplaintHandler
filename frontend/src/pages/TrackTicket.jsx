@@ -104,24 +104,48 @@ export default function TrackTicket() {
   const stepIndex = ticket ? getStepIndex(ticket.status) : 0;
 
   return (
-    <div className="w-full min-h-screen bg-[#141416] text-zinc-100 font-sans antialiased selection:bg-white/20 selection:text-white p-4 sm:p-6 lg:p-8 space-y-6 relative overflow-hidden">
+    <div className="w-full min-h-screen bg-[#121317] text-zinc-100 font-sans antialiased selection:bg-white/20 selection:text-white p-4 sm:p-6 lg:p-8 space-y-6 relative overflow-hidden">
+      {/* Subtle Specular Ambient */}
+      <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.03),transparent_60%)]" />
 
-      {/* Page header */}
-      <header className="-mx-4 -mt-4 sm:-mx-6 sm:-mt-6 lg:-mx-8 lg:-mt-8 flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-2 sm:px-6 lg:px-8">
-        <div className="flex min-w-0 items-center gap-3">
-          <h1 className="text-[15px] font-semibold tracking-tight">Track request</h1>
-          <span className="hidden sm:inline text-xs text-zinc-500">Look up live repair status by tracking code</span>
+      {/* Header Bar */}
+      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08] max-w-5xl mx-auto">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase border border-indigo-500/30 bg-indigo-500/10 text-indigo-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              Live SLA &amp; Squad Telemetry
+            </span>
+          </div>
+          <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+            Track Request Status
+          </h1>
+          <p className="text-xs text-zinc-400">
+            Enter your official tracking code to inspect live repair milestones, assigned squad triage, and countdown timers.
+          </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Link to="/student" className="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/[0.09] px-2.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.05] cursor-pointer">My requests <ArrowRight size={13} /></Link>
-          <Link to="/submit" className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#5e6ad2] px-3 text-xs font-semibold text-white hover:bg-[#6e79e0] cursor-pointer">New request</Link>
+
+        <div className="flex items-center gap-2.5 shrink-0">
+          <Link
+            to="/submit"
+            className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#ff5a36] to-[#f04824] hover:from-[#ff6b4a] hover:to-[#ff5a36] text-white font-semibold text-xs transition cursor-pointer flex items-center gap-1.5 shadow-[0_2px_12px_rgba(59,130,246,0.25)] border border-blue-400/30"
+          >
+            <span>+ Lodge Request</span>
+          </Link>
+          <Link
+            to="/student"
+            className="px-3.5 py-2 rounded-xl border border-white/[0.08] bg-white/[0.03] hover:border-indigo-500/30 hover:bg-indigo-500/10 text-zinc-300 hover:text-indigo-200 font-semibold text-xs transition flex items-center gap-1.5"
+          >
+            <span>My Requests</span>
+            <ArrowRight size={14} />
+          </Link>
         </div>
-      </header>
+      </div>
 
       {/* Main Track Viewport */}
       <div className="relative z-10 max-w-4xl mx-auto space-y-6 w-full">
         {/* Search Card */}
-        <div className="p-6 sm:p-7 space-y-5 rounded-lg border border-white/[0.08] bg-[#111113] relative overflow-hidden">
+        <div className="p-6 sm:p-7 space-y-5 rounded-2xl border border-white/[0.08] bg-gradient-to-b from-[#1b1d24] to-[#14151b] backdrop-blur-xl relative overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,0.6),inset_0_1px_0_0_rgba(255,255,255,0.08)]">
           <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
 
           <form
@@ -137,7 +161,7 @@ export default function TrackTicket() {
                 value={searchCode}
                 onChange={(e) => setSearchCode(e.target.value.toUpperCase())}
                 placeholder="Enter Tracking Code (e.g. SCH-20261015-AB12CD)"
-                className="w-full px-4 py-3 pl-10 rounded-xl border border-white/[0.1] bg-[#141416] text-white font-mono uppercase text-xs sm:text-sm tracking-wider placeholder-zinc-500 focus:outline-none focus:border-white/40 focus:ring-1 focus:ring-white/20 transition-all"
+                className="w-full px-4 py-3 pl-10 rounded-xl border border-white/[0.1] bg-[#121317] text-white font-mono uppercase text-xs sm:text-sm tracking-wider placeholder-zinc-500 focus:outline-none focus:border-white/40 focus:ring-1 focus:ring-white/20 transition-all"
               />
               <Search size={16} className="absolute left-3.5 top-3.5 text-zinc-400" />
               {searchCode && (
@@ -153,7 +177,7 @@ export default function TrackTicket() {
             <button
               type="submit"
               disabled={loading || !searchCode.trim()}
-              className="px-6 py-3 rounded-xl bg-[#5e6ad2] hover:bg-[#6e79e0] text-white font-bold text-xs sm:text-sm border border-white/20 transition-all cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#ff5a36] to-[#f04824] hover:from-[#ff6b4a] hover:to-[#ff5a36] text-white font-bold text-xs sm:text-sm shadow-[0_4px_16px_rgba(240,72,36,0.35)] border border-white/20 transition-all cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? 'Searching...' : 'Track Ticket →'}
             </button>
@@ -183,7 +207,7 @@ export default function TrackTicket() {
         </div>
 
         {error && (
-          <div className="p-4 rounded-xl border border-rose-500/40 bg-rose-950/50 text-xs font-semibold text-rose-300 flex items-center gap-2.5">
+          <div className="p-4 rounded-xl border border-rose-500/40 bg-rose-950/50 text-xs font-semibold text-rose-300 flex items-center gap-2.5 shadow-xl">
             <AlertTriangle size={16} className="text-rose-400 shrink-0" />
             <span>{error}</span>
           </div>
@@ -191,7 +215,7 @@ export default function TrackTicket() {
 
         {/* Ticket Details Inspection Card */}
         {ticket && (
-          <div className="p-6 sm:p-8 space-y-6 rounded-lg border border-white/[0.08] bg-[#111113] relative overflow-hidden">
+          <div className="p-6 sm:p-8 space-y-6 rounded-2xl border border-white/[0.08] bg-gradient-to-b from-[#1b1d24] to-[#14151b] backdrop-blur-xl relative overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8),inset_0_1px_0_0_rgba(255,255,255,0.08)]">
             <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
 
             {/* Header Row */}
@@ -239,7 +263,7 @@ export default function TrackTicket() {
             )}
 
             {/* 3-Step Milestone Pipeline */}
-            <div className="p-5 sm:p-6 rounded-lg border border-white/[0.08] bg-[#07080c]">
+            <div className="p-5 sm:p-6 rounded-2xl border border-white/[0.08] bg-[#07080c] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
               <div className="relative flex items-center justify-between px-2 sm:px-8 py-3">
                 <div className="absolute top-8 left-10 right-10 h-1 bg-white/[0.08] -z-0" />
                 <div
@@ -266,7 +290,7 @@ export default function TrackTicket() {
                     className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs transition-colors ${
                       stepIndex >= 1
                         ? 'bg-indigo-600 text-white shadow-md ring-4 ring-indigo-900/40'
-                        : 'bg-[#141416] border-2 border-white/[0.1] text-zinc-500'
+                        : 'bg-[#121317] border-2 border-white/[0.1] text-zinc-500'
                     }`}
                   >
                     {stepIndex > 1 ? '✓' : '2'}
@@ -287,7 +311,7 @@ export default function TrackTicket() {
                     className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs transition-colors ${
                       stepIndex === 2
                         ? 'bg-emerald-500 text-white shadow-md ring-4 ring-emerald-950/60'
-                        : 'bg-[#141416] border-2 border-white/[0.1] text-zinc-500'
+                        : 'bg-[#121317] border-2 border-white/[0.1] text-zinc-500'
                     }`}
                   >
                     {stepIndex === 2 ? '✓' : '3'}
@@ -305,7 +329,7 @@ export default function TrackTicket() {
             </div>
 
             {/* 4-Box Telemetry Metadata Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-xl border border-white/[0.08] bg-[#07080c] text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-xl border border-white/[0.08] bg-[#07080c] text-xs shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
               <div>
                 <span className="font-bold block text-[10px] uppercase font-mono text-zinc-500 mb-1">Department</span>
                 <DepartmentBadge name={ticket.department_name} size="sm" />
@@ -336,7 +360,7 @@ export default function TrackTicket() {
               <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-zinc-500">
                 Reported Issue Description
               </span>
-              <div className="p-4 rounded-xl border border-white/[0.06] bg-[#07080c] text-xs text-zinc-300 leading-relaxed">
+              <div className="p-4 rounded-xl border border-white/[0.06] bg-[#07080c] text-xs text-zinc-300 leading-relaxed shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
                 {ticket.description}
               </div>
             </div>
