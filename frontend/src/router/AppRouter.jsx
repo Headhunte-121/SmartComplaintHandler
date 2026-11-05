@@ -8,6 +8,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
 import Layout from '../components/Layout';
 import CampusTwinMap from '../components/campusTwin/CampusTwinMap';
+import DesignKit from '../pages/DesignKit';
 import SubmitComplaint from '../pages/SubmitComplaint';
 import TrackTicket from '../pages/TrackTicket';
 import AdminDashboard from '../pages/AdminDashboard';
@@ -147,6 +148,7 @@ export default function AppRouter() {
       <div className="modern-app min-h-screen">
       <Routes>
         {/* Standalone Authentication & Onboarding Pages (NO Navbar / Footer) */}
+        {import.meta.env.DEV && <Route path="/design" element={<DesignKit />} />}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/residence-info" element={<ResidenceInfo />} />

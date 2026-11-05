@@ -1,0 +1,64 @@
+/*
+ * Campus Desk design tokens.
+ * Colours are stored as space-separated RGB channels so Tailwind can apply opacity (bg-accent/20).
+ * Light is the base; dark overrides under .dark (set by ThemeContext).
+ */
+:root {
+  --c-canvas: 250 250 250;
+  --c-surface: 255 255 255;
+  --c-raised: 244 244 245;
+  --c-line: 228 228 231;
+  --c-line-strong: 212 212 216;
+  --c-fg: 24 24 27;
+  --c-muted: 113 113 122;
+  --c-accent: 94 106 210;
+  --c-accent-fg: 255 255 255;
+  --c-accent-soft: 236 238 251;
+  --c-ok: 22 163 74;
+  --c-warn: 217 119 6;
+  --c-crit: 225 29 72;
+  --font-sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --shadow-pop: 0 8px 28px rgb(0 0 0 / 0.14), 0 1px 3px rgb(0 0 0 / 0.08);
+  color-scheme: light;
+}
+
+.dark {
+  --c-canvas: 11 11 13;
+  --c-surface: 17 17 19;
+  --c-raised: 23 23 26;
+  --c-line: 35 35 39;
+  --c-line-strong: 51 51 57;
+  --c-fg: 236 236 239;
+  --c-muted: 139 139 149;
+  --c-accent: 138 147 232;
+  --c-accent-fg: 11 11 13;
+  --c-accent-soft: 28 30 51;
+  --c-ok: 74 222 128;
+  --c-warn: 251 191 36;
+  --c-crit: 251 113 133;
+  --shadow-pop: 0 10px 32px rgb(0 0 0 / 0.55), 0 1px 3px rgb(0 0 0 / 0.4);
+  color-scheme: dark;
+}
+
+/* New-system surfaces read tokens directly. Legacy pages keep their own dark classes until migrated. */
+.cd-root { background: rgb(var(--c-canvas)); color: rgb(var(--c-fg)); font-family: var(--font-sans); }
+
+@keyframes cd-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cd-slide-in { from { transform: translateX(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes cd-sheet-in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes cd-pop { from { transform: scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes cd-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+.cd-skeleton {
+  background: linear-gradient(90deg, rgb(var(--c-raised)) 25%, rgb(var(--c-line)) 37%, rgb(var(--c-raised)) 63%);
+  background-size: 400% 100%;
+  animation: cd-shimmer 1.4s ease infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-skeleton { animation: none; }
+  [data-cd-anim] { animation: none !important; }
+}
