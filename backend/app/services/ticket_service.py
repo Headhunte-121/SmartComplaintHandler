@@ -5,6 +5,7 @@ Role: Coordinates complaint creation, dynamic taxonomy classification, priority 
 """
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Union
+from fastapi import HTTPException, status as http_status
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.ticket import Ticket
@@ -44,6 +45,26 @@ try:
     from app.services.dispatch_engine import select_optimal_team
 except ImportError:
     select_optimal_team = None
+
+
+def ensure_ticket_scope(current_user: Any, ticket: Ticket) -> None:
+    """
+    Technicians may only act on tickets belonging to their own squad (or, when they have no squad,
+    their own department). Admins and Super Admins are unrestricted.
+    """
+    if current_user is None or (current_user.role or "").upper() != "TECHNICIAN":
+        return
+    team_id = getattr(current_user, "team_id", None)
+    dept_id = getattr(current_user, "department_id", None)
+    if team_id is not None:
+        allowed = ticket.assigned_team_id == team_id
+    else:
+        allowed = dept_id is not None and ticket.department_id == dept_id
+    if not allowed:
+        raise HTTPException(
+            status_code=http_status.HTTP_403_FORBIDDEN,
+            detail="Access denied: technicians can only modify tickets assigned to their own squad.",
+        )
 
 
 def create_ticket(
@@ -304,6 +325,8 @@ def update_ticket_status(
     )
 
     ticket.status = target
+    if target in (STATUS_RESOLVED, "CLOSED") and not ticket.resolved_at:
+        ticket.resolved_at = datetime.now(timezone.utc)
     ticket.resolution_notes = (
         (ticket.resolution_notes + "\n" + audit_entry)
         if ticket.resolution_notes

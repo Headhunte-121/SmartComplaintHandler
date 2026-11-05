@@ -2,8 +2,7 @@
 SmartComplaintHandler - Authentication & Super Admin Endpoints
 Role: Institutional registration, login with persistent Remember Me sessions,
       Google Workspace OAuth2/OIDC SSO strictly restricted to @iiitnr.edu.in,
-      student hostel & room number profile persistence, stateless OTP challenge/verification,
-      JWT access/refresh lifecycle, password updates, and RBAC-protected Super Admin operations.
+      student hostel & room number profile persistence, JWT access/refresh lifecycle, password updates, and RBAC-protected Super Admin operations.
 """
 from typing import List, Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, status
@@ -19,8 +18,6 @@ from app.schemas.user import (
     GoogleAuthConfigResponse,
     GoogleAuthRequest,
     LoginRequest,
-    OTPRequest,
-    OTPVerifyRequest,
     PasswordChangeRequest,
     RefreshTokenRequest,
     RegisterRequest,
@@ -33,14 +30,12 @@ from app.services.user_service import (
     authenticate_iiitnr_user,
     change_user_password,
     delete_admin_user,
-    generate_otp_challenge,
     get_current_user_from_token,
     list_administrative_users,
     purge_all_tickets,
     refresh_user_session,
     register_user,
     update_user_profile,
-    verify_otp,
 )
 from app.models.user import User
 from app.models.team import MaintenanceTeam
@@ -66,41 +61,6 @@ def get_auth_config() -> GoogleAuthConfigResponse:
         hosted_domain=allowed_domain,
         google_sso_enabled=bool(client_id),
     )
-
-
-@router.post("/send-otp", summary="Generate & Dispatch Verification OTP")
-def send_otp_endpoint(payload: OTPRequest):
-    """
-    Generate 6-digit verification OTP and stateless HMAC challenge token
-    for institutional @iiitnr.edu.in email verification on Vercel Serverless.
-    """
-    clean_email = payload.email.strip().lower()
-    otp, otp_token = generate_otp_challenge(clean_email)
-    response = {
-        "status": "success",
-        "email": clean_email,
-        "otp_token": otp_token,
-        "expires_in_minutes": settings.OTP_EXPIRE_MINUTES,
-        "message": f"Verification code sent to {clean_email}.",
-    }
-    return response
-
-
-@router.post("/verify-otp", summary="Verify Institutional Email OTP")
-def verify_otp_endpoint(payload: OTPVerifyRequest):
-    """Verify submitted OTP code against stateless challenge token or active record."""
-    clean_email = payload.email.strip().lower()
-    is_valid = verify_otp(clean_email, payload.otp, payload.otp_token)
-    if not is_valid:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid or expired verification code.",
-        )
-    return {
-        "verified": True,
-        "email": clean_email,
-        "message": "Institutional email verified successfully.",
-    }
 
 
 @router.post(

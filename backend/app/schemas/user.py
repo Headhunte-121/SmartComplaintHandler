@@ -1,7 +1,7 @@
 """
 SmartComplaintHandler - User Authentication & Administration Schemas
 Role: Pydantic DTOs for @iiitnr.edu.in registration, login, Google Workspace OAuth2/OIDC SSO,
-      student hostel/room profile management, stateless OTP verification, JWT access/refresh token payloads, and admin creation.
+      student hostel/room profile management, JWT access/refresh token payloads, and admin creation.
 """
 from datetime import datetime, timezone
 from typing import Optional
@@ -47,46 +47,6 @@ class LoginRequest(BaseModel):
             return _validate_iiitnr_email(v, "Institutional login")
 
 
-class OTPRequest(BaseModel):
-    email: str = Field(..., description="Official IIIT-NR email address to receive OTP")
-
-    if HAS_PYDANTIC_V2:
-        model_config = ConfigDict(str_strip_whitespace=True)
-
-        @field_validator("email")
-        @classmethod
-        def validate_iiitnr_domain(cls, v: str) -> str:
-            return _validate_iiitnr_email(v, "OTP dispatch")
-    else:
-        class Config:
-            anystr_strip_whitespace = True
-
-        @validator("email")
-        def validate_iiitnr_domain(cls, v: str) -> str:
-            return _validate_iiitnr_email(v, "OTP dispatch")
-
-
-class OTPVerifyRequest(BaseModel):
-    email: str = Field(..., description="Official IIIT-NR email address")
-    otp: str = Field(..., min_length=4, max_length=10, description="6-digit verification code")
-    otp_token: Optional[str] = Field(None, description="Stateless HMAC-signed OTP challenge token for serverless verification")
-
-    if HAS_PYDANTIC_V2:
-        model_config = ConfigDict(str_strip_whitespace=True)
-
-        @field_validator("email")
-        @classmethod
-        def validate_iiitnr_domain(cls, v: str) -> str:
-            return _validate_iiitnr_email(v, "OTP verification")
-    else:
-        class Config:
-            anystr_strip_whitespace = True
-
-        @validator("email")
-        def validate_iiitnr_domain(cls, v: str) -> str:
-            return _validate_iiitnr_email(v, "OTP verification")
-
-
 class RegisterRequest(BaseModel):
     name: Optional[str] = Field(None, max_length=150, description="Full name (auto-extracted from email if omitted)")
     email: str = Field(..., description="Official IIIT-NR institutional email address")
@@ -96,8 +56,6 @@ class RegisterRequest(BaseModel):
     hostel_name: Optional[str] = Field(None, max_length=120, description="Assigned IIIT-NR hostel house (e.g., Ramanujan House, Bhabha House, Bose House, Raman House, Shabhari House)")
     room_number: Optional[str] = Field(None, max_length=60, description="Assigned room number and wing/floor (e.g., Wing A, Room 204)")
     remember_me: bool = Field(False, description="Persist session for 30 days")
-    otp: Optional[str] = Field(None, description="Verification OTP")
-    otp_token: Optional[str] = Field(None, description="Stateless signed OTP challenge token")
 
     if HAS_PYDANTIC_V2:
         model_config = ConfigDict(str_strip_whitespace=True)
@@ -231,7 +189,7 @@ class AuthResponse(BaseModel):
 class AdminCreateRequest(BaseModel):
     name: str = Field(..., min_length=2, max_length=150, description="Full name of staff/admin member")
     email: str = Field(..., description="Official IIIT-NR email address")
-    password: Optional[str] = Field("REDACTED_PASSWORD", min_length=6, max_length=128, description="Initial credentials password")
+    password: Optional[str] = Field(None, min_length=6, max_length=128, description="Optional initial password; omit so the member signs in with Google SSO")
     role: str = Field("ADMIN", description="Role to assign: ADMIN or TECHNICIAN")
     department_name: Optional[str] = Field("General Administration", description="Assigned campus maintenance department")
     department_id: Optional[int] = None

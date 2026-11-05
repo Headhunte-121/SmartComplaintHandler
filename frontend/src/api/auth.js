@@ -152,22 +152,6 @@ export function isUndergradHostelStudent(email) {
   return activeYears.includes(year);
 }
 
-export async function sendOTP(email) {
-  const response = await apiClient.post('/auth/send-otp', {
-    email: email.trim().toLowerCase(),
-  });
-  return response.data;
-}
-
-export async function verifyOTP(email, otp, otpToken = undefined) {
-  const response = await apiClient.post('/auth/verify-otp', {
-    email: email.trim().toLowerCase(),
-    otp: otp.trim(),
-    otp_token: otpToken || undefined,
-  });
-  return response.data;
-}
-
 export async function registerUser(registrationData) {
   const response = await apiClient.post('/auth/register', {
     name: registrationData.name ? registrationData.name.trim() : undefined,
@@ -178,8 +162,6 @@ export async function registerUser(registrationData) {
     hostel_name: registrationData.hostel_name ? registrationData.hostel_name.trim() : undefined,
     room_number: registrationData.room_number ? registrationData.room_number.trim() : undefined,
     remember_me: Boolean(registrationData.remember_me),
-    otp: registrationData.otp ? registrationData.otp.trim() : undefined,
-    otp_token: registrationData.otp_token || undefined,
   });
   return response.data;
 }

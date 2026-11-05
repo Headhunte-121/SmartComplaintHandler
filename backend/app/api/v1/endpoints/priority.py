@@ -7,7 +7,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_db, require_roles
+from app.api.deps import get_current_user, get_db, require_roles
 from app.core.config import settings
 from app.schemas.priority import (
     PriorityEnum,
@@ -34,6 +34,7 @@ router = APIRouter()
 )
 def preview_triage(
     request_data: TriagePreviewRequest,
+    current_user: UserResponse = Depends(get_current_user),
     x_ai_api_key: Optional[str] = Header(None, alias="X-AI-API-Key"),
     x_ai_provider: Optional[str] = Header(None, alias="X-AI-Provider"),
 ) -> TriageResult:

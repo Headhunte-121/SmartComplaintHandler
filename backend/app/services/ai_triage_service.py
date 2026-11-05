@@ -96,8 +96,8 @@ def _call_gemini_api(api_key: str, title: str, description: str) -> Dict[str, An
 
     req_data = json.dumps(payload).encode("utf-8")
     
-    # Try gemini-3.8-flash, gemini-2.5-flash, gemini-2.0-flash, gemini-1.5-flash
-    models_to_try = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
+    # Try gemini-2.5-flash, gemini-2.0-flash, gemini-1.5-flash
+    models_to_try = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
     urls_to_try = [
         f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={api_key}"
         for m in models_to_try

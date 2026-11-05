@@ -1,9 +1,8 @@
 """
-SmartComplaintHandler - Security, Hashing, Stateless OTP & JWT Token Utilities
+SmartComplaintHandler - Security, Hashing, JWT Token Utilities
 Role: Industry-standard password hashing via bcrypt (with 72-byte UTF-8 safety & PBKDF2 fallback),
       cryptographic access/refresh JWT session tokens with key-rotation support,
       constant-time dummy password verification against timing attacks,
-      and stateless HMAC-signed OTP tokens for Vercel Serverless.
 """
 from datetime import datetime, timedelta, timezone
 import hashlib
@@ -36,7 +35,6 @@ REFRESH_SECRET_KEY = getattr(
 ALGORITHM = getattr(settings, "ALGORITHM", "HS256")
 DEFAULT_EXPIRE_HOURS = getattr(settings, "ACCESS_TOKEN_EXPIRE_HOURS", 24)
 REMEMBER_ME_EXPIRE_DAYS = getattr(settings, "REMEMBER_ME_EXPIRE_DAYS", 30)
-OTP_EXPIRE_MINUTES = getattr(settings, "OTP_EXPIRE_MINUTES", 10)
 PBKDF2_PREFIX = "pbkdf2_sha256$"
 PBKDF2_ITERATIONS = 310000
 
@@ -194,54 +192,3 @@ def decode_refresh_token(token: str) -> Optional[Dict[str, Any]]:
         return payload
     except jwt.PyJWTError:
         return None
-
-
-def create_otp_verification_token(email: str, otp: str, expires_minutes: int = OTP_EXPIRE_MINUTES) -> str:
-    """
-    Create a stateless signed JWT encapsulating an HMAC-SHA256 digest of (email, otp).
-    Ensures OTP verification works across multi-instance Vercel Serverless functions.
-    """
-    clean_email = (email or "").strip().lower()
-    clean_otp = (otp or "").strip()
-    now = datetime.now(timezone.utc)
-    expire = now + timedelta(minutes=expires_minutes)
-    active_key = getattr(settings, "SECRET_KEY", SECRET_KEY)
-    digest = hmac.new(
-        active_key.encode("utf-8"),
-        f"{clean_email}:{clean_otp}".encode("utf-8"),
-        hashlib.sha256,
-    ).hexdigest()
-    payload = {
-        "sub": clean_email,
-        "otp_hash": digest,
-        "jti": uuid.uuid4().hex,
-        "type": "otp_challenge",
-        "iat": now,
-        "exp": expire,
-    }
-    return jwt.encode(payload, active_key, algorithm=ALGORITHM)
-
-
-def verify_otp_verification_token(email: str, otp: str, otp_token: str) -> bool:
-    """Verify a stateless OTP challenge token against the submitted email and OTP."""
-    if not email or not otp or not otp_token:
-        return False
-    clean_email = email.strip().lower()
-    for candidate_key in _get_verification_keys():
-        try:
-            payload = jwt.decode(otp_token, candidate_key, algorithms=[ALGORITHM])
-            if payload.get("type") != "otp_challenge":
-                return False
-            if payload.get("sub") != clean_email:
-                return False
-            expected_digest = hmac.new(
-                candidate_key.encode("utf-8"),
-                f"{clean_email}:{otp.strip()}".encode("utf-8"),
-                hashlib.sha256,
-            ).hexdigest()
-            return hmac.compare_digest(payload.get("otp_hash", ""), expected_digest)
-        except jwt.ExpiredSignatureError:
-            return False
-        except jwt.PyJWTError:
-            continue
-    return False

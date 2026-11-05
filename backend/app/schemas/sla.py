@@ -18,6 +18,7 @@ else:
 class TicketStatusEnum(str, Enum):
     """Enumeration of all valid ticket lifecycle states."""
     SUBMITTED = "SUBMITTED"
+    ASSIGNED = "ASSIGNED"
     IN_PROGRESS = "IN_PROGRESS"
     ESCALATED = "ESCALATED"
     ON_HOLD = "ON_HOLD"

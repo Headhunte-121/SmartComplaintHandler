@@ -75,19 +75,17 @@ class Settings(BaseSettings):
     DB_POOL_RECYCLE_SECONDS: int = 300
     DB_CONNECT_TIMEOUT_SECONDS: int = 10
 
-    # Cryptographic JWT & OTP Settings (with PREVIOUS_SECRET_KEY support for zero-downtime key rotation)
+    # Cryptographic JWT Settings (with PREVIOUS_SECRET_KEY support for zero-downtime key rotation)
     SECRET_KEY: str = _resolve_secret_key()
     PREVIOUS_SECRET_KEY: Optional[str] = os.getenv("PREVIOUS_SECRET_KEY") or None
     REFRESH_SECRET_KEY: str = os.getenv("REFRESH_SECRET_KEY") or f"{_resolve_secret_key()}-refresh"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_HOURS: int = 24
     REMEMBER_ME_EXPIRE_DAYS: int = 30
-    OTP_EXPIRE_MINUTES: int = 10
 
     # Brute-Force & Rate-Limiting Thresholds
     MAX_LOGIN_ATTEMPTS_PER_WINDOW: int = int(os.getenv("MAX_LOGIN_ATTEMPTS_PER_WINDOW", "5"))
     LOGIN_LOCKOUT_MINUTES: int = int(os.getenv("LOGIN_LOCKOUT_MINUTES", "15"))
-    MAX_OTP_REQUESTS_PER_WINDOW: int = int(os.getenv("MAX_OTP_REQUESTS_PER_WINDOW", "5"))
 
     # Google Workspace OAuth2 / OIDC SSO & IIIT-NR Domain Constraints
     GOOGLE_CLIENT_ID: Optional[str] = (

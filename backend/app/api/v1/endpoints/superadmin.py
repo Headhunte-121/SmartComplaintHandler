@@ -3,6 +3,7 @@ SmartComplaintHandler - Directorate SuperAdmin Telemetry & Supervisory Endpoints
 Role: Executive telemetry aggregation, cross-department operational radar,
       squad utilization metrics, and supervisory governance for Directorate.
 """
+from datetime import timezone
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends
 from sqlalchemy import func
@@ -68,8 +69,16 @@ def get_directorate_telemetry(
     overdue_count = sum(1 for b in breaches if b.get("is_breached", False))
     approaching_count = sum(1 for b in breaches if not b.get("is_breached", False))
 
+    # Compliance counts every ticket: resolved-late tickets and currently breached open tickets both miss the SLA
+    late_resolved = 0
+    for t in all_tickets:
+        if t.status in terminal_statuses and t.resolved_at and t.sla_deadline:
+            resolved_at = t.resolved_at if t.resolved_at.tzinfo else t.resolved_at.replace(tzinfo=timezone.utc)
+            deadline = t.sla_deadline if t.sla_deadline.tzinfo else t.sla_deadline.replace(tzinfo=timezone.utc)
+            if resolved_at > deadline:
+                late_resolved += 1
     sla_compliance = (
-        max(0, round(((total_tickets - overdue_count) / total_tickets) * 100))
+        max(0, round(((total_tickets - overdue_count - late_resolved) / total_tickets) * 100))
         if total_tickets > 0
         else 100
     )
@@ -82,7 +91,7 @@ def get_directorate_telemetry(
         dept_active = sum(1 for t in dept_tickets if t.status in active_statuses)
         dept_resolved = sum(1 for t in dept_tickets if t.status in terminal_statuses)
         dept_rate = round((dept_resolved / dept_total) * 100) if dept_total > 0 else 100
-        dept_health = max(65, 100 - (dept_active * 5))
+        dept_health = max(0, 100 - (dept_active * 5))
 
         department_stats.append({
             "name": dept_name,

@@ -16,6 +16,7 @@ from app.schemas.sla import (
     TicketLifecycleResponse,
     TicketResolveRequest,
 )
+from app.models.ticket import Ticket
 from app.schemas.user import UserResponse
 from app.services.lifecycle import (
     InvalidStateTransitionError,
@@ -25,11 +26,19 @@ from app.services.lifecycle import (
 from app.services.ticket_service import (
     escalate_ticket,
     get_active_sla_breaches,
+    ensure_ticket_scope,
     resolve_ticket,
     update_ticket_status,
 )
 
 router = APIRouter()
+
+
+def _scope_check(db: Session, ticket_id: int, current_user: Optional[UserResponse]) -> None:
+    """Reject technicians acting outside their own squad (missing tickets fall through to 404)."""
+    ticket = db.query(Ticket).filter(Ticket.id == ticket_id).first()
+    if ticket is not None:
+        ensure_ticket_scope(current_user, ticket)
 
 
 @router.patch("/tickets/{ticket_id}/status", response_model=TicketLifecycleResponse)
@@ -44,6 +53,7 @@ def update_status(
     Restricted to Technicians, Facility Admins, and Super Admins.
     """
     actor = current_user.email if current_user else payload.actor
+    _scope_check(db, ticket_id, current_user)
     try:
         ticket = update_ticket_status(
             db=db,
@@ -79,6 +89,7 @@ def resolve(
     Restricted to Technicians, Facility Admins, and Super Admins.
     """
     tech_name = payload.technician_name or (current_user.name if current_user else None)
+    _scope_check(db, ticket_id, current_user)
     try:
         ticket = resolve_ticket(
             db=db,
@@ -113,6 +124,7 @@ def escalate(
     Escalate a stagnant or high-risk ticket for supervisory oversight.
     """
     sup_id = payload.supervisor_id or (current_user.email if current_user else None)
+    _scope_check(db, ticket_id, current_user)
     try:
         ticket = escalate_ticket(
             db=db,

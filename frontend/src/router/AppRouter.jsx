@@ -101,11 +101,11 @@ function ProtectedRoute({ children, allowedRoles, fallbackRoute = '/student' }) 
   if (allowedRoles && activeUser && !allowedRoles.includes(activeUser.role)) {
     // Redirect unauthorized attempts to their default workplace
     const redirect =
-      currentUser.role === 'STUDENT'
+      activeUser.role === 'STUDENT'
         ? '/student'
-        : currentUser.role === 'TECHNICIAN'
+        : activeUser.role === 'TECHNICIAN'
         ? '/technician'
-        : currentUser.role === 'SUPER_ADMIN'
+        : activeUser.role === 'SUPER_ADMIN'
         ? '/superadmin'
         : '/operations';
     return <Navigate to={redirect} replace />;

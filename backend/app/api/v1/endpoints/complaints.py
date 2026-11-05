@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.api.deps import get_db, get_optional_current_user, require_roles
 from app.core.config import settings
 from app.models.department import Department
+from app.models.team import MaintenanceTeam
 from app.models.ticket import Ticket
 from app.schemas.ticket import (
     FeedbackSubmitRequest,
@@ -27,8 +28,15 @@ from app.services.lifecycle import (
     format_audit_log_entry,
     validate_transition,
 )
-from app.services.ticket_service import create_ticket, list_tickets, submit_ticket_feedback
+from app.services.sla_engine import calculate_sla_deadline
+from app.services.ticket_service import (
+    create_ticket,
+    ensure_ticket_scope,
+    list_tickets,
+    submit_ticket_feedback,
+)
 
+VALID_PRIORITIES = ("LOW", "MEDIUM", "HIGH", "CRITICAL")
 LifecycleError = (InvalidStateTransitionError, MissingResolutionNotesError, TerminalStateModificationError)
 
 
@@ -268,7 +276,7 @@ def track_complaint(
     db: Session = Depends(get_db),
 ) -> TicketResponse:
     """
-    Tracking endpoint by high-entropy CSPRNG tracking code (`SCH-YYYYMMDD-XXXXXX`).
+    Tracking endpoint by CSPRNG tracking code (`TICK-XXXX`).
     Enforces student privacy: personal submitter PII (full name, email) is masked for unauthenticated
     visitors or third-party students, preventing public identity scraping while preserving transparency.
     """
@@ -336,6 +344,11 @@ def update_ticket_direct(
             detail=f"Ticket #{ticket_id} not found.",
         )
 
+    ensure_ticket_scope(current_user, ticket)
+    is_supervisor = (current_user.role or "").upper() in ("ADMIN", "SUPER_ADMIN")
+    actor = (current_user.email if current_user else None) or "Staff"
+    audit_entries = []
+
     if payload.title is not None and payload.title.strip():
         ticket.title = payload.title.strip()
 
@@ -345,11 +358,60 @@ def update_ticket_direct(
     if payload.location is not None and payload.location.strip():
         ticket.location = payload.location.strip()
 
-    if payload.priority is not None and payload.priority.strip():
-        ticket.priority = payload.priority.strip().upper()
+    # Priority, department and squad routing are supervisory decisions (same rule as /priority and /reassign)
+    wants_routing_change = any(
+        v is not None and (not isinstance(v, str) or v.strip())
+        for v in (payload.priority, payload.department_id, payload.department_name, payload.assigned_team_id)
+    )
+    if wants_routing_change and not is_supervisor:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only Admins and Super Admins can change priority, department or squad assignment.",
+        )
 
-    audit_entries = []
-    actor = (current_user.email if current_user else None) or "Staff"
+    if payload.priority is not None and payload.priority.strip():
+        new_priority = payload.priority.strip().upper()
+        if new_priority not in VALID_PRIORITIES:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Priority must be one of: {', '.join(VALID_PRIORITIES)}.",
+            )
+        if new_priority != ticket.priority:
+            base_time = ticket.created_at
+            if base_time is not None and base_time.tzinfo is None:
+                base_time = base_time.replace(tzinfo=timezone.utc)
+            audit_entries.append(
+                f"[PRIORITY_CHANGE: {datetime.now(timezone.utc).isoformat()} | Actor: {actor} | "
+                f"{ticket.priority} -> {new_priority}]"
+            )
+            ticket.priority = new_priority
+            if base_time is not None:
+                ticket.sla_deadline = calculate_sla_deadline(created_at=base_time, priority=new_priority)
+
+    if payload.department_id is not None:
+        if not db.query(Department).filter(Department.id == payload.department_id).first():
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Department #{payload.department_id} not found.",
+            )
+        ticket.department_id = payload.department_id
+    elif payload.department_name is not None and payload.department_name.strip():
+        dept = db.query(Department).filter(Department.name.ilike(payload.department_name.strip())).first()
+        if not dept:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Department '{payload.department_name.strip()}' not found.",
+            )
+        ticket.department_id = dept.id
+
+    if payload.assigned_team_id is not None:
+        if not db.query(MaintenanceTeam).filter(MaintenanceTeam.id == payload.assigned_team_id).first():
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Team #{payload.assigned_team_id} not found.",
+            )
+        ticket.assigned_team_id = payload.assigned_team_id
+
     if payload.status is not None and payload.status.strip():
         new_status = payload.status.strip().upper()
         if new_status != ticket.status:
@@ -364,18 +426,15 @@ def update_ticket_direct(
             if new_status in ("RESOLVED", "CLOSED") and not ticket.resolved_at:
                 ticket.resolved_at = datetime.now(timezone.utc)
 
-    if payload.department_id is not None:
-        ticket.department_id = payload.department_id
-    elif payload.department_name is not None and payload.department_name.strip():
-        dept = db.query(Department).filter(Department.name.ilike(payload.department_name.strip())).first()
-        if dept:
-            ticket.department_id = dept.id
-
-    if payload.assigned_team_id is not None:
-        ticket.assigned_team_id = payload.assigned_team_id
-
-    if payload.resolution_notes is not None and not audit_entries:
-        ticket.resolution_notes = payload.resolution_notes.strip()
+    # Notes are append-only: the audit trail inside resolution_notes must never be overwritten.
+    status_changed_with_notes = payload.status is not None and any(
+        e.startswith("[TRANSITION") for e in audit_entries
+    )
+    if payload.resolution_notes is not None and payload.resolution_notes.strip() and not status_changed_with_notes:
+        audit_entries.append(
+            f"[STAFF_NOTE: {datetime.now(timezone.utc).isoformat()} | Actor: {actor} | "
+            f"{payload.resolution_notes.strip()}]"
+        )
     if audit_entries:
         trail = "\n".join(audit_entries)
         ticket.resolution_notes = f"{ticket.resolution_notes}\n{trail}" if ticket.resolution_notes else trail

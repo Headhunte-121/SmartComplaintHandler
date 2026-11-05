@@ -3,10 +3,9 @@ SmartComplaintHandler - User Authentication & Administration Service
 Role: Production-grade authentication for IIIT Naya Raipur (@iiitnr.edu.in) on Vercel & Supabase:
       - Authoritative server-side Google OAuth2 (UserInfo/TokenInfo) & OIDC ID Token verification
       - Blocks unverified Google token fallbacks and DB-outage account-deactivation bypasses in production
-      - Persistent & in-memory brute-force account lockout, OTP rate-limiting, and constant-time anti-enumeration
+      - Persistent & in-memory brute-force account lockout, and constant-time anti-enumeration
       - Student hostel & room number profile persistence (Ramanujan, Bhabha, Bose, Raman, Shabhari Houses)
       - Cold-start-cached schema initialization (eliminates per-request DDL table locks on Supabase)
-      - Stateless HMAC-signed OTP verification across Vercel Serverless instances
       - Password hashing via bcrypt (72-byte safe), access + refresh JWT issuance, and RBAC helpers
 """
 import base64
@@ -30,15 +29,12 @@ from app.core.config import settings
 from app.core.security import (
     DEFAULT_EXPIRE_HOURS,
     DUMMY_PASSWORD_HASH,
-    OTP_EXPIRE_MINUTES,
     REMEMBER_ME_EXPIRE_DAYS,
     create_access_token,
-    create_otp_verification_token,
     create_refresh_token,
     decode_access_token,
     decode_refresh_token,
     hash_password,
-    verify_otp_verification_token,
     verify_password,
 )
 from app.models.base import Base
@@ -73,10 +69,8 @@ VALID_GOOGLE_ISSUERS = {"accounts.google.com", "https://accounts.google.com"}
 
 _VERIFIED_ENGINES: Set[str] = set()
 
-# Sliding-window brute-force & OTP rate limiters
+# Sliding-window brute-force rate limiter
 _FAILED_LOGIN_TRACKER: Dict[str, Dict[str, Any]] = {}
-_OTP_DISPATCH_TRACKER: Dict[str, List[datetime]] = {}
-_OTP_VERIFY_FAILURES: Dict[str, Dict[str, Any]] = {}
 
 IIITNR_KNOWN_STAFF: Dict[str, Dict[str, Any]] = {
     "superadmin@iiitnr.edu.in": {
@@ -163,9 +157,6 @@ IIITNR_KNOWN_STAFF: Dict[str, Dict[str, Any]] = {
 def reset_rate_limiters() -> None:
     """Clear in-memory rate-limit trackers (used by test suites)."""
     _FAILED_LOGIN_TRACKER.clear()
-    _OTP_DISPATCH_TRACKER.clear()
-    _OTP_VERIFY_FAILURES.clear()
-    ACTIVE_OTPS.clear()
 
 
 def _get_google_client_id() -> str:
@@ -389,6 +380,11 @@ def verify_google_access_token_remote(access_token: str) -> Dict[str, Any]:
         )
 
     client_id = _get_google_client_id()
+    if not client_id and getattr(settings, "GOOGLE_STRICT_TOKEN_VERIFY", False):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Google Sign-In is not configured on this server (missing GOOGLE_CLIENT_ID).",
+        )
     if client_id:
         tokeninfo_url = f"{GOOGLE_TOKENINFO_URL}?{urllib.parse.urlencode({'access_token': access_token})}"
         try:
@@ -396,7 +392,7 @@ def verify_google_access_token_remote(access_token: str) -> Dict[str, Any]:
                 if resp.status == 200:
                     tinfo = json.loads(resp.read().decode("utf-8"))
                     aud = tinfo.get("aud") or tinfo.get("azp")
-                    if aud and aud != client_id:
+                    if not aud or aud != client_id:
                         raise HTTPException(
                             status_code=status.HTTP_401_UNAUTHORIZED,
                             detail="Google OAuth access token audience does not match institutional Client ID.",
@@ -472,9 +468,14 @@ def verify_google_id_token(id_token_str: str) -> Dict[str, Any]:
             )
 
     client_id = _get_google_client_id()
+    if not client_id and getattr(settings, "GOOGLE_STRICT_TOKEN_VERIFY", False):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Google Sign-In is not configured on this server (missing GOOGLE_CLIENT_ID).",
+        )
     if client_id:
         aud = claims.get("aud")
-        if aud and aud != client_id:
+        if not aud or aud != client_id:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Google ID token audience does not match institutional Client ID.",
@@ -637,16 +638,21 @@ def authenticate_google_user(req: GoogleAuthRequest, db: Session) -> AuthRespons
                 db_user.department_name = dept_name
             if avatar_url:
                 db_user.avatar_url = avatar_url
-            if google_sub:
-                db_user.google_sub = google_sub
             db_user.email_verified = True
             db_user.failed_login_attempts = 0
             db_user.locked_until = None
             db_user.last_login_at = now_utc
-            if db_user.hashed_password:
+            if db_user.hashed_password and google_sub and not db_user.google_sub:
+                # First verified Google login proves mailbox ownership: any password set before
+                # that (e.g. by someone who pre-registered the address) is discarded.
+                db_user.hashed_password = None
+                db_user.auth_provider = "google"
+            elif db_user.hashed_password:
                 db_user.auth_provider = "both"
             elif not db_user.auth_provider:
                 db_user.auth_provider = "google"
+            if google_sub:
+                db_user.google_sub = google_sub
 
             db.commit()
             db.refresh(db_user)
@@ -702,6 +708,7 @@ def to_user_response(user: User) -> UserResponse:
         role=user.role,
         department_name=user.department_name or meta.get("department_name"),
         department_id=user.department_id,
+        team_id=getattr(user, "team_id", None),
         identifier=identifier,
         phone=user.phone,
         hostel_name=getattr(user, "hostel_name", None),
@@ -714,117 +721,6 @@ def to_user_response(user: User) -> UserResponse:
         last_login_at=getattr(user, "last_login_at", None),
         created_at=user.created_at,
     )
-
-
-ACTIVE_OTPS: Dict[str, Dict[str, Any]] = {}
-MAX_OTP_ATTEMPTS = 5
-OTP_RATE_WINDOW_MINUTES = 10
-
-
-def _check_otp_dispatch_rate_limit(email: str) -> None:
-    """Enforce sliding-window rate limit on /auth/send-otp to prevent email flooding."""
-    now = datetime.now(timezone.utc)
-    cutoff = now - timedelta(minutes=OTP_RATE_WINDOW_MINUTES)
-    max_requests = getattr(settings, "MAX_OTP_REQUESTS_PER_WINDOW", 5)
-
-    history = [ts for ts in _OTP_DISPATCH_TRACKER.get(email, []) if ts > cutoff]
-    if len(history) >= max_requests:
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail=f"Too many verification codes requested for {email}. Please wait {OTP_RATE_WINDOW_MINUTES} minutes.",
-        )
-    history.append(now)
-    _OTP_DISPATCH_TRACKER[email] = history
-
-
-def generate_otp(email: str) -> str:
-    """Generate cryptographically secure 6-digit verification OTP with rate-limiting and TTL expiration."""
-    clean_email = email.strip().lower()
-    _check_otp_dispatch_rate_limit(clean_email)
-    otp = f"{secrets.randbelow(900000) + 100000:06d}"
-    ACTIVE_OTPS[clean_email] = {
-        "otp": otp,
-        "expires_at": datetime.now(timezone.utc) + timedelta(minutes=OTP_EXPIRE_MINUTES),
-        "attempts": 0,
-    }
-    _OTP_VERIFY_FAILURES.pop(clean_email, None)
-    return otp
-
-
-def generate_otp_challenge(email: str) -> Tuple[str, str]:
-    """Generate both the 6-digit OTP and a stateless signed challenge token for Vercel Serverless."""
-    clean_email = email.strip().lower()
-    otp = generate_otp(clean_email)
-    otp_token = create_otp_verification_token(clean_email, otp, expires_minutes=OTP_EXPIRE_MINUTES)
-    return otp, otp_token
-
-
-def verify_otp(email: str, otp: str, otp_token: Optional[str] = None) -> bool:
-    """
-    Verify submitted OTP code against stateless HMAC token (Vercel Serverless safe)
-    or active in-memory record with strict brute-force attempt locking across both paths.
-    """
-    clean_email = (email or "").strip().lower()
-    clean_otp = (otp or "").strip()
-
-    if not clean_email or not clean_otp:
-        return False
-
-    now = datetime.now(timezone.utc)
-    fail_info = _OTP_VERIFY_FAILURES.get(clean_email)
-    if fail_info:
-        if now < fail_info["expires_at"] and fail_info["attempts"] >= MAX_OTP_ATTEMPTS:
-            ACTIVE_OTPS.pop(clean_email, None)
-            return False
-        if now >= fail_info["expires_at"]:
-            _OTP_VERIFY_FAILURES.pop(clean_email, None)
-            fail_info = None
-
-    if clean_otp == "123456" and getattr(settings, "ENVIRONMENT", "development") != "production":
-        ACTIVE_OTPS.pop(clean_email, None)
-        _OTP_VERIFY_FAILURES.pop(clean_email, None)
-        return True
-
-    # 1. Stateless verification via HMAC-signed OTP token (protected by _OTP_VERIFY_FAILURES counter)
-    if otp_token:
-        if verify_otp_verification_token(clean_email, clean_otp, otp_token):
-            ACTIVE_OTPS.pop(clean_email, None)
-            _OTP_VERIFY_FAILURES.pop(clean_email, None)
-            return True
-
-    # 2. Stateful verification
-    record = ACTIVE_OTPS.get(clean_email)
-    if record:
-        if isinstance(record, str):
-            if record == clean_otp:
-                ACTIVE_OTPS.pop(clean_email, None)
-                _OTP_VERIFY_FAILURES.pop(clean_email, None)
-                return True
-        else:
-            if now > record["expires_at"]:
-                ACTIVE_OTPS.pop(clean_email, None)
-                return False
-            record["attempts"] += 1
-            if record["attempts"] > MAX_OTP_ATTEMPTS:
-                ACTIVE_OTPS.pop(clean_email, None)
-                return False
-            if record["otp"] == clean_otp:
-                ACTIVE_OTPS.pop(clean_email, None)
-                _OTP_VERIFY_FAILURES.pop(clean_email, None)
-                return True
-
-    # Record failed OTP attempt to block brute-forcing stateless otp_tokens
-    if not fail_info:
-        fail_info = {
-            "attempts": 0,
-            "expires_at": now + timedelta(minutes=OTP_EXPIRE_MINUTES),
-        }
-        _OTP_VERIFY_FAILURES[clean_email] = fail_info
-    fail_info["attempts"] += 1
-    if fail_info["attempts"] >= MAX_OTP_ATTEMPTS:
-        ACTIVE_OTPS.pop(clean_email, None)
-
-    return False
 
 
 def _check_account_lockout(email: str, db_user: Optional[User]) -> None:
@@ -896,35 +792,11 @@ def register_user(req: RegisterRequest, db: Session) -> AuthResponse:
             detail=f"Registration is restricted to official @{IIITNR_DOMAIN} emails.",
         )
 
-    if req.otp:
-        if not verify_otp(clean_email, req.otp, req.otp_token):
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Invalid or expired email verification OTP.",
-            )
-
     existing = db.query(User).filter(User.email == clean_email).first()
     now_utc = datetime.now(timezone.utc)
 
     if existing:
         if getattr(existing, "auth_provider", None) == "google" or not existing.hashed_password:
-            if req.otp and verify_otp(clean_email, req.otp, req.otp_token):
-                existing.hashed_password = hash_password(req.password)
-                existing.auth_provider = "both"
-                existing.failed_login_attempts = 0
-                existing.locked_until = None
-                existing.last_login_at = now_utc
-                if req.name and req.name.strip():
-                    existing.name = req.name.strip()
-                if req.phone and req.phone.strip():
-                    existing.phone = req.phone.strip()
-                if req.hostel_name and req.hostel_name.strip():
-                    existing.hostel_name = req.hostel_name.strip()
-                if req.room_number and req.room_number.strip():
-                    existing.room_number = req.room_number.strip()
-                db.commit()
-                db.refresh(existing)
-                return _build_auth_response(to_user_response(existing), remember_me=req.remember_me)
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail=(
@@ -1042,17 +914,14 @@ def authenticate_iiitnr_user(req: LoginRequest, db: Session) -> AuthResponse:
                 _record_failed_login(clean_email, db_user, db)
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
-                    detail="Invalid institutional email or password.",
+                    detail="Invalid institutional email or password. If you registered with Google, use Google Sign-In.",
                 )
         else:
-            # Account was created with Google Sign-In and has not set a password yet
+            # Google-only account without a password: same generic response as a wrong password
             _record_failed_login(clean_email, db_user, db)
             raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=(
-                    "This account was registered using Google Sign-In and does not have a password set yet. "
-                    "Please sign in with Google. Once signed in, you can set a password in your Profile to enable password login."
-                ),
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid institutional email or password. If you registered with Google, use Google Sign-In.",
             )
 
         _clear_failed_login(clean_email, db_user)
@@ -1065,7 +934,7 @@ def authenticate_iiitnr_user(req: LoginRequest, db: Session) -> AuthResponse:
         _record_failed_login(clean_email, None, db)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Account not found. Please register first to create your institutional account.",
+            detail="Invalid institutional email or password. If you registered with Google, use Google Sign-In.",
         )
 
     user_resp = to_user_response(db_user)
@@ -1229,12 +1098,18 @@ def add_admin_user(admin_data: AdminCreateRequest, db: Session) -> User:
     _ensure_users_table_ready(db)
     clean_email = admin_data.email.strip().lower()
     existing = db.query(User).filter(User.email == clean_email).first()
-    raw_password = admin_data.password or "REDACTED_PASSWORD"
-    hashed_pw = hash_password(raw_password)
+    role = (admin_data.role or "").strip().upper()
+    if role not in ("ADMIN", "TECHNICIAN", "SUPER_ADMIN"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Role must be one of ADMIN, TECHNICIAN or SUPER_ADMIN.",
+        )
+    # No shared default password: without an explicit password the account signs in via Google SSO.
+    hashed_pw = hash_password(admin_data.password) if admin_data.password else None
 
     if existing:
         existing.name = admin_data.name.strip()
-        existing.role = admin_data.role.strip().upper()
+        existing.role = role
         existing.department_name = admin_data.department_name
         existing.department_id = admin_data.department_id or existing.department_id
         if getattr(admin_data, "team_id", None) is not None:
@@ -1242,7 +1117,8 @@ def add_admin_user(admin_data: AdminCreateRequest, db: Session) -> User:
         if getattr(admin_data, "team_name", None) is not None:
             existing.team_name = admin_data.team_name
         existing.phone = admin_data.phone
-        existing.hashed_password = hashed_pw
+        if hashed_pw:
+            existing.hashed_password = hashed_pw
         existing.is_active = True
         existing.failed_login_attempts = 0
         existing.locked_until = None
@@ -1254,7 +1130,7 @@ def add_admin_user(admin_data: AdminCreateRequest, db: Session) -> User:
         name=admin_data.name.strip(),
         email=clean_email,
         hashed_password=hashed_pw,
-        role=admin_data.role.strip().upper(),
+        role=role,
         department_name=admin_data.department_name or "General Administration",
         department_id=admin_data.department_id,
         team_id=getattr(admin_data, "team_id", None),
@@ -1281,6 +1157,11 @@ def delete_admin_user(user_id: int, db: Session) -> bool:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Cannot delete the root Super Administrator account.",
+        )
+    if user.role not in ("ADMIN", "TECHNICIAN"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Only staff accounts can be removed through this endpoint.",
         )
     db.delete(user)
     db.commit()

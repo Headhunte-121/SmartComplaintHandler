@@ -15,6 +15,7 @@ from app.models.ticket import Ticket
 from app.models.user import User
 from app.schemas.assignment import ReassignTeamRequest, TeamWorkloadResponse
 from app.schemas.user import UserResponse
+from app.services.lifecycle import validate_transition
 
 router = APIRouter()
 
@@ -104,6 +105,12 @@ def reassign_team(
             detail=f"Ticket with ID {ticket_id} not found",
         )
 
+    if ticket.status in ("RESOLVED", "CLOSED", "CANCELLED"):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Cannot reassign a ticket in {ticket.status} state.",
+        )
+
     target_team = db.query(MaintenanceTeam).filter(MaintenanceTeam.id == payload.team_id).first()
     if not target_team:
         raise HTTPException(
@@ -116,6 +123,7 @@ def reassign_team(
     if target_team.department_id:
         ticket.department_id = target_team.department_id
     if ticket.status == 'ESCALATED':
+        validate_transition(ticket.status, 'ASSIGNED')
         ticket.status = 'ASSIGNED'
 
     now = datetime.now(timezone.utc).isoformat()

@@ -30,4 +30,6 @@ def generate_unique_tracking_code(db: Optional[Session] = None) -> str:
         exists = db.query(Ticket).filter(Ticket.tracking_code == code).first()
         if not exists:
             return code
-    return generate_ticket_code()
+    # Extremely unlikely: fall back to a longer suffix so the code is still unique
+    chars = string.ascii_uppercase + string.digits
+    return f"TICK-{''.join(secrets.choice(chars) for _ in range(8))}"
