@@ -103,14 +103,18 @@ export function parseAuditEntries(rawText) {
         }
       }
 
-      // Check for multiline trailing fields
-      const workSummaryMatch = block.match(/Work Summary:\s*(.*?)(?=\n\s*(?:Parts Replaced:|\[)|$)/is);
-      if (workSummaryMatch && workSummaryMatch[1].trim()) {
-        notes = workSummaryMatch[1].trim();
+      // Legacy multi-line reports: only used when the single-line header did not already provide the field
+      if (!notes) {
+        const workSummaryMatch = block.match(/Work Summary:\s*([\s\S]*?)(?=\n\s*(?:Parts Replaced:|\[)|\]\s*$|$)/i);
+        if (workSummaryMatch && workSummaryMatch[1].trim()) {
+          notes = workSummaryMatch[1].trim();
+        }
       }
-      const partsMatch = block.match(/Parts Replaced:\s*(.*?)(?=\n\s*(?:Work Summary:|\[)|$)/is);
-      if (partsMatch && partsMatch[1].trim() && partsMatch[1].trim().toLowerCase() !== 'none') {
-        partsReplaced = partsMatch[1].trim();
+      if (!partsReplaced) {
+        const partsMatch = block.match(/Parts Replaced:\s*([\s\S]*?)(?=\n\s*(?:Work Summary:|\[)|\s*\|\s*[A-Za-z ]+:|\]\s*$|$)/i);
+        if (partsMatch && partsMatch[1].trim() && partsMatch[1].trim().toLowerCase() !== 'none') {
+          partsReplaced = partsMatch[1].trim();
+        }
       }
 
       let parsedDate = null;
@@ -350,8 +354,10 @@ function getEventVisuals(entry) {
         icon: ShieldAlert,
       };
 
-    case 'TRANSITION':
-      if (entry.transitionPath?.includes('ON_HOLD')) {
+    case 'TRANSITION': {
+      // Label by the state the ticket moved INTO ("A -> B" => B), not by the one it left
+      const destination = (entry.transitionPath || '').split('->').pop().trim();
+      if (destination === 'ON_HOLD') {
         return {
           title: 'Work Placed On Hold (Parts / Access)',
           badge: 'On Hold',
@@ -360,7 +366,7 @@ function getEventVisuals(entry) {
           icon: Pause,
         };
       }
-      if (entry.transitionPath?.includes('IN_PROGRESS')) {
+      if (destination === 'IN_PROGRESS') {
         return {
           title: 'Physical Repair In Progress',
           badge: 'In Progress',
@@ -375,6 +381,25 @@ function getEventVisuals(entry) {
         badgeClass: 'border-indigo-500/40 bg-indigo-500/15 text-indigo-300',
         iconBg: 'bg-indigo-500/20 border-indigo-500/40 text-indigo-300',
         icon: Clock,
+      };
+    }
+
+    case 'PRIORITY_CHANGE':
+      return {
+        title: 'Priority Changed by Supervisor',
+        badge: 'Priority SLA',
+        badgeClass: 'border-amber-500/40 bg-amber-500/15 text-amber-300',
+        iconBg: 'bg-amber-500/20 border-amber-500/40 text-amber-300',
+        icon: Sliders,
+      };
+
+    case 'STAFF_NOTE':
+      return {
+        title: 'Staff Note',
+        badge: 'Note',
+        badgeClass: 'border-zinc-500/40 bg-zinc-500/15 text-zinc-300',
+        iconBg: 'bg-zinc-800 border-zinc-600 text-zinc-300',
+        icon: FileText,
       };
 
     case 'REASSIGNMENT':

@@ -120,7 +120,13 @@ export default function SubmitComplaint() {
     () =>
       allBuildings.find(
         (b) => b.name === building || b.id === building || b.shortName === building
-      ) || allBuildings[0],
+      ) ||
+      // Tolerate stored names that differ only by the bracketed suffix, e.g. "Ramanujan House (Boys Hostel 1)"
+      allBuildings.find((b) => {
+        const base = String(building || '').replace(/\s*\(.*\)\s*$/, '').trim().toLowerCase();
+        return base && (b.shortName || '').toLowerCase() === base;
+      }) ||
+      allBuildings[0],
     [allBuildings, building]
   );
 

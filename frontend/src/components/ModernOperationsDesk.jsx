@@ -645,15 +645,15 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
             {/* Card 3: Sensors & Active Squads */}
             <article className="rounded-2xl border border-white/[0.08] bg-[#14161f]/90 hover:border-white/[0.14] transition-all backdrop-blur-xl p-4 sm:p-5 flex flex-col justify-between min-h-[110px] shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-zinc-400">Sensors &amp; Squads</span>
+                <span className="text-xs font-medium text-zinc-400">Field Squads</span>
                 <div className="w-8 h-8 rounded-lg border border-white/[0.08] bg-white/[0.03] text-zinc-300 flex items-center justify-center">
                   <Radio size={15} />
                 </div>
               </div>
               <div className="mt-2">
-                <span className="text-2xl font-bold tracking-tight text-white font-mono">{squads.length || 8}</span>
+                <span className="text-2xl font-bold tracking-tight text-white font-mono">{squads.length}</span>
                 <p className="text-[11px] text-zinc-400 mt-1 leading-normal">
-                  {squads.filter((s) => s.assigned_technicians > 0).length || squads.length || 8} active teams online
+                  {squads.filter((s) => s.assigned_technicians > 0).length} squads staffed
                 </p>
               </div>
             </article>
@@ -661,7 +661,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
             {/* Card 4: Incident Governance */}
             <article className="rounded-2xl border border-white/[0.08] bg-[#14161f]/90 hover:border-white/[0.14] transition-all backdrop-blur-xl p-4 sm:p-5 flex flex-col justify-between min-h-[110px] shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-zinc-400">Open Incidents</span>
+                <span className="text-xs font-medium text-zinc-400">Escalated Cases</span>
                 <div className="w-8 h-8 rounded-lg border border-white/[0.08] bg-white/[0.03] text-zinc-300 flex items-center justify-center">
                   <ClipboardList size={15} />
                 </div>
@@ -669,7 +669,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
               <div className="mt-2">
                 <span className="text-2xl font-bold tracking-tight text-white font-mono">{metrics.escalated}</span>
                 <p className="text-[11px] text-zinc-400 mt-1 leading-normal">
-                  {metrics.escalated ? `${metrics.escalated} escalated for decision` : 'All requests within SLA'}
+                  {metrics.escalated ? `${metrics.escalated} awaiting supervisor decision` : 'No escalations'}
                 </p>
               </div>
             </article>
@@ -901,7 +901,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
 
                   {/* Right: Multi-Segmented Radial Donut Gauge */}
                   <div className="flex flex-col items-center justify-center border-t border-white/[0.06] pt-4 md:border-t-0 md:border-l md:pl-5">
-                    <p className="text-xs font-semibold text-zinc-300 mb-2">Facility Utilization</p>
+                    <p className="text-xs font-semibold text-zinc-300 mb-2">Resolution Progress</p>
                     <div className="relative h-28 w-28">
                       <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90 overflow-visible">
                         <defs>

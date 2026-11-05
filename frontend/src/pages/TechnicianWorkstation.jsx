@@ -11,6 +11,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { fetchComplaints } from '../api/complaints';
+import { fetchSquadWorkloads } from '../api/assignment';
+import { getTechnicianScopeLabel, getTechnicianTeamId, getTechnicianTicketQuery } from '../utils/technicianScope';
 import { updateTicketStatus, escalateTicket } from '../api/sla';
 import PriorityBadge from '../components/PriorityBadge';
 import StatusBadge from '../components/StatusBadge';
@@ -22,17 +24,6 @@ import {
   Wrench, ShieldAlert, CheckCircle2, Clock, AlertTriangle,
   Play, Pause, ArrowRight, RefreshCw, MapPin, User, Mail, X, Sparkles, ChevronDown,
 } from 'lucide-react';
-
-const CAMPUS_SQUADS = [
-  { id: 1, name: 'Substation High-Voltage Team', dept: 'Electrical' },
-  { id: 6, name: 'Hostel Electrical Squad 1', dept: 'Electrical' },
-  { id: 2, name: 'Water Supply Rapid Response', dept: 'Plumbing' },
-  { id: 7, name: 'Hostel Plumbing Squad 2', dept: 'Plumbing' },
-  { id: 3, name: 'Sanitation Rapid Response', dept: 'Sanitation' },
-  { id: 4, name: 'Structural Fixtures Crew', dept: 'Carpentry' },
-  { id: 5, name: 'Network & Wi-Fi Squad', dept: 'IT Support' },
-  { id: 8, name: 'General Facilities & Civil Squad', dept: 'General Administration' },
-];
 
 const ESCALATION_PRESETS = [
   {
@@ -77,47 +68,42 @@ export default function TechnicianWorkstation() {
   const { currentUser } = useAuth();
   const activeUser = currentUser;
 
-  const assignedSquad = useMemo(() => {
-    const userTeamId = activeUser?.team_id || activeUser?.teamId;
-    if (userTeamId) {
-      const match = CAMPUS_SQUADS.find((s) => s.id === Number(userTeamId));
-      if (match) return match;
-    }
-    if (activeUser?.team_name) {
-      const match = CAMPUS_SQUADS.find((s) => s.name.toLowerCase() === activeUser.team_name.toLowerCase());
-      if (match) return match;
-    }
-    const email = (activeUser?.email || '').toLowerCase();
-    const dept = (activeUser?.department_name || '').toLowerCase();
-
-    if (dept.includes('it') || dept.includes('network')) {
-      return CAMPUS_SQUADS.find((s) => s.id === 5);
-    }
-    if (dept.includes('elect') || dept.includes('power')) {
-      return CAMPUS_SQUADS.find((s) => s.id === 6);
-    }
-    if (dept.includes('plumb')) {
-      return CAMPUS_SQUADS.find((s) => s.id === 7);
-    }
-    if (dept.includes('sanit')) {
-      return CAMPUS_SQUADS.find((s) => s.id === 3);
-    }
-    if (dept.includes('carp')) {
-      return CAMPUS_SQUADS.find((s) => s.id === 4);
-    }
-    return CAMPUS_SQUADS[1] || CAMPUS_SQUADS[0];
-  }, [activeUser]);
-
+  const [squads, setSquads] = useState([]);
   const [tickets, setTickets] = useState([]);
-  const [selectedSquadId, setSelectedSquadId] = useState(null);
+  // 'scope' = the technician's own squad (or whole department when no squad is linked); otherwise a squad id
+  const [selectedView, setSelectedView] = useState('scope');
+
+  useEffect(() => {
+    fetchSquadWorkloads().then((data) => setSquads(Array.isArray(data) ? data : [])).catch(() => setSquads([]));
+  }, []);
+
+  // Without a linked squad a technician may act on every squad of their department (backend scope rule)
+  const switchableSquads = useMemo(() => {
+    if (getTechnicianTeamId(activeUser)) return [];
+    const dept = (activeUser?.department_name || '').trim().toLowerCase();
+    return dept ? squads.filter((s) => (s.department_name || '').trim().toLowerCase() === dept) : [];
+  }, [squads, activeUser]);
 
   const currentSquad = useMemo(() => {
-    if (selectedSquadId) {
-      const match = CAMPUS_SQUADS.find((s) => s.id === selectedSquadId);
-      if (match) return match;
+    const dept = activeUser?.department_name || 'All Trades';
+    if (selectedView !== 'scope') {
+      const match = squads.find((s) => String(s.team_id) === String(selectedView));
+      if (match) {
+        return {
+          id: match.team_id,
+          name: match.team_name,
+          dept: match.department_name || dept,
+          query: { team_id: match.team_id, limit: 100 },
+        };
+      }
     }
-    return assignedSquad;
-  }, [selectedSquadId, assignedSquad]);
+    return {
+      id: 'scope',
+      name: getTechnicianScopeLabel(activeUser, squads),
+      dept,
+      query: getTechnicianTicketQuery(activeUser),
+    };
+  }, [selectedView, squads, activeUser]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -150,7 +136,7 @@ export default function TechnicianWorkstation() {
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchComplaints({ team_id: currentSquad.id, limit: 100 });
+      const data = await fetchComplaints(currentSquad.query);
       setTickets(Array.isArray(data) ? data : []);
     } catch (err) {
       setError(err.response?.data?.detail || err.message || 'Unable to load squad work orders.');
@@ -325,13 +311,16 @@ export default function TechnicianWorkstation() {
             <div className="relative">
               <select
                 aria-label="Switch Maintenance Squad View"
-                value={currentSquad.id}
-                onChange={(e) => setSelectedSquadId(Number(e.target.value))}
+                value={selectedView}
+                onChange={(e) => setSelectedView(e.target.value)}
                 className="appearance-none px-3.5 py-2.5 pr-8 rounded-xl border border-white/[0.1] bg-[#1a1c24] hover:bg-[#222530] text-zinc-200 font-bold text-xs shadow-xs transition-colors cursor-pointer outline-none focus:border-[#ff5a36]/50"
               >
-                {CAMPUS_SQUADS.map((squad) => (
-                  <option key={squad.id} value={squad.id} className="bg-[#14151b] text-white">
-                    {squad.name}
+                <option value="scope" className="bg-[#14151b] text-white">
+                  {getTechnicianScopeLabel(activeUser, squads)}
+                </option>
+                {switchableSquads.map((squad) => (
+                  <option key={squad.team_id} value={String(squad.team_id)} className="bg-[#14151b] text-white">
+                    {squad.team_name}
                   </option>
                 ))}
               </select>

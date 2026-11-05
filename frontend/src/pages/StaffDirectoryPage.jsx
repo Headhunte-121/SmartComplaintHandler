@@ -45,6 +45,7 @@ export default function StaffDirectoryPage() {
   const [staffDept, setStaffDept] = useState(CAMPUS_DEPARTMENTS[0]);
   const [staffSquadId, setStaffSquadId] = useState('');
   const [staffPhone, setStaffPhone] = useState('');
+  const [staffPassword, setStaffPassword] = useState('');
   const [submittingStaff, setSubmittingStaff] = useState(false);
   const [addError, setAddError] = useState(null);
   const [squads, setSquads] = useState([]);
@@ -110,6 +111,11 @@ export default function StaffDirectoryPage() {
       return;
     }
 
+    if (staffPassword && staffPassword.length < 6) {
+      setAddError('Initial password must be at least 6 characters, or leave it blank to use Google sign-in only.');
+      return;
+    }
+
     setSubmittingStaff(true);
     try {
       const selectedSq = squads.find((s) => s.team_id === Number(staffSquadId));
@@ -119,6 +125,7 @@ export default function StaffDirectoryPage() {
         role: staffRole,
         department_name: staffDept,
         phone: staffPhone.trim() || undefined,
+        password: staffPassword || undefined,
         team_id: selectedSq ? selectedSq.team_id : undefined,
         team_name: selectedSq ? selectedSq.team_name : undefined,
       });
@@ -128,6 +135,7 @@ export default function StaffDirectoryPage() {
       setStaffName('');
       setStaffEmail('');
       setStaffPhone('');
+      setStaffPassword('');
       setStaffSquadId('');
       loadStaff();
     } catch (err) {
@@ -506,6 +514,21 @@ export default function StaffDirectoryPage() {
                   placeholder="+91-771-2474..."
                   className="w-full px-3 py-2 rounded-xl border border-white/[0.1] bg-[#050608] text-white text-xs font-mono focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
                 />
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-1 text-zinc-300">Initial Password (Optional)</label>
+                <input
+                  type="password"
+                  value={staffPassword}
+                  onChange={(e) => setStaffPassword(e.target.value)}
+                  autoComplete="new-password"
+                  placeholder="Leave blank for Google sign-in only"
+                  className="w-full px-3 py-2 rounded-xl border border-white/[0.1] bg-[#050608] text-white text-xs font-mono focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/10"
+                />
+                <p className="mt-1 text-[11px] text-zinc-500">
+                  Without a password the staff member signs in with their @iiitnr.edu.in Google account.
+                </p>
               </div>
 
               <div>

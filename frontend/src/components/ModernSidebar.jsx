@@ -16,19 +16,10 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { fetchComplaints } from '../api/complaints';
+import { getTechnicianTicketQuery } from '../utils/technicianScope';
 import { fetchActiveBreaches } from '../api/sla';
 import SetPasswordModal from './SetPasswordModal';
 
-const CAMPUS_SQUADS = [
-  { id: 1, name: 'Substation High-Voltage Team', dept: 'Electrical' },
-  { id: 6, name: 'Hostel Electrical Squad 1', dept: 'Electrical' },
-  { id: 2, name: 'Water Supply Rapid Response', dept: 'Plumbing' },
-  { id: 7, name: 'Hostel Plumbing Squad 2', dept: 'Plumbing' },
-  { id: 3, name: 'Sanitation Rapid Response', dept: 'Sanitation' },
-  { id: 4, name: 'Structural Fixtures Crew', dept: 'Carpentry' },
-  { id: 5, name: 'Network & Wi-Fi Squad', dept: 'IT Support' },
-  { id: 8, name: 'General Facilities & Civil Squad', dept: 'General Administration' },
-];
 
 export default function ModernSidebar({ mobileOpen, setMobileOpen }) {
   const location = useLocation();
@@ -49,28 +40,6 @@ export default function ModernSidebar({ mobileOpen, setMobileOpen }) {
     }
   }, []);
 
-  // Technician squad detection
-  const assignedSquad = useMemo(() => {
-    if (!isTechnician) return null;
-    const userTeamId = currentUser?.team_id || currentUser?.teamId;
-    if (userTeamId) {
-      const match = CAMPUS_SQUADS.find((s) => s.id === Number(userTeamId));
-      if (match) return match;
-    }
-    if (currentUser?.team_name) {
-      const match = CAMPUS_SQUADS.find((s) => s.name.toLowerCase() === currentUser.team_name.toLowerCase());
-      if (match) return match;
-    }
-    const dept = (currentUser?.department_name || currentUser?.department || '').toLowerCase();
-    const email = (currentUser?.email || '').toLowerCase();
-    if (dept.includes('it') || dept.includes('network') || email.includes('it')) return CAMPUS_SQUADS.find(s => s.id === 5);
-    if (dept.includes('elect') || dept.includes('power') || email.includes('elec')) return CAMPUS_SQUADS.find(s => s.id === 6) || CAMPUS_SQUADS[0];
-    if (dept.includes('plumb') || email.includes('plumb')) return CAMPUS_SQUADS.find(s => s.id === 7) || CAMPUS_SQUADS[2];
-    if (dept.includes('sanit') || email.includes('sanit')) return CAMPUS_SQUADS.find(s => s.id === 3);
-    if (dept.includes('carp') || email.includes('carp')) return CAMPUS_SQUADS.find(s => s.id === 4);
-    return CAMPUS_SQUADS[1] || CAMPUS_SQUADS[0];
-  }, [currentUser, isTechnician]);
-
   // Fetch telemetry strictly scoped to permissions
   useEffect(() => {
     let mounted = true;
@@ -89,9 +58,7 @@ export default function ModernSidebar({ mobileOpen, setMobileOpen }) {
       });
     } else if (isTechnician) {
       // Technician: squad tasks only. Never query SLA breaches to avoid 403.
-      const squadId = assignedSquad?.id || currentUser?.teamId;
-      const queryParams = squadId ? { team_id: squadId, limit: 100 } : { limit: 100 };
-      fetchComplaints(queryParams)
+      fetchComplaints(getTechnicianTicketQuery(currentUser))
         .then((ticketList) => {
           if (mounted) {
             setTickets(Array.isArray(ticketList) ? ticketList : []);
@@ -126,7 +93,7 @@ export default function ModernSidebar({ mobileOpen, setMobileOpen }) {
     return () => {
       mounted = false;
     };
-  }, [location.pathname, isSuperAdmin, isAdmin, isTechnician, assignedSquad?.id, currentUser?.teamId, currentUser?.team_id, currentUser?.team_name]);
+  }, [location.pathname, isSuperAdmin, isAdmin, isTechnician, currentUser?.team_id, currentUser?.department_id]);
 
   // Telemetry metrics
   const metrics = useMemo(() => {
@@ -137,7 +104,7 @@ export default function ModernSidebar({ mobileOpen, setMobileOpen }) {
     const critical = breaches.length > 0 
       ? breaches.length 
       : tickets.filter((t) => t.priority === 'CRITICAL' && !['RESOLVED', 'CLOSED'].includes(t.status)).length;
-    const resolutionRate = total > 0 ? Math.round((resolved / total) * 100) : 100;
+    const resolutionRate = total > 0 ? Math.round((resolved / total) * 100) : null;
     return { total, active, progress, resolved, critical, resolutionRate };
   }, [tickets, breaches]);
 
@@ -213,7 +180,7 @@ export default function ModernSidebar({ mobileOpen, setMobileOpen }) {
     : isAdmin
     ? 'Facilities · Operations Desk'
     : isTechnician
-    ? `${assignedSquad?.name || 'Field Squad'} · Technician`
+    ? `${currentUser?.team_name || currentUser?.department_name || 'Field Squad'} · Technician`
     : `${currentUser?.hostel_name ? currentUser.hostel_name.split(' ')[0] : 'Campus'} · Student`;
 
   const handleSearchSubmit = (e) => {
@@ -303,12 +270,12 @@ export default function ModernSidebar({ mobileOpen, setMobileOpen }) {
             <span>
               {isSuperAdmin ? 'Campus Resolution' : isTechnician ? 'Work Order Rate' : 'Resolution Rate'}
             </span>
-            <span className="font-mono text-zinc-200 font-semibold">{metrics.resolutionRate}%</span>
+            <span className="font-mono text-zinc-200 font-semibold">{metrics.resolutionRate === null ? '—' : `${metrics.resolutionRate}%`}</span>
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
             <div
               className="h-full rounded-full bg-[#ff5722] transition-all duration-500"
-              style={{ width: `${Math.max(4, metrics.resolutionRate)}%` }}
+              style={{ width: `${Math.max(4, metrics.resolutionRate ?? 0)}%` }}
             />
           </div>
           <div className="mt-2 flex items-center justify-between text-[9px] text-zinc-400 font-mono">

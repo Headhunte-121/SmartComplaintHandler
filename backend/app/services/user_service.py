@@ -244,7 +244,7 @@ def _ensure_users_table_ready(db: Session) -> None:
                     hashed_password=hash_password("securepassword123"),
                     role="STUDENT",
                     department_name="Computer Science & Engineering",
-                    hostel_name="Ramanujan House (Boys Hostel 1)",
+                    hostel_name="Ramanujan House (Boys Hostel 3)",
                     room_number="Room 204",
                     auth_provider="password",
                     email_verified=True,

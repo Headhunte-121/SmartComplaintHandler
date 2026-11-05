@@ -391,7 +391,7 @@ export default function StudentDashboard() {
             <div>
               <span className="text-xs font-medium text-zinc-400">Satisfaction Index</span>
               <div className="text-2xl font-bold mt-1 text-white font-mono">
-                {avgSatisfaction ? `${avgSatisfaction} / 5` : '5.0 / 5'}
+                {avgSatisfaction ? `${avgSatisfaction} / 5` : 'No ratings yet'}
               </div>
               <span className="text-[11px] text-zinc-500 mt-0.5 block">Verified scholar ratings</span>
             </div>

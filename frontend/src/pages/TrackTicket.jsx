@@ -322,7 +322,7 @@ export default function TrackTicket() {
                     Resolved
                   </span>
                   <span className="text-[10px] font-mono mt-0.5 text-zinc-500">
-                    {stepIndex === 2 ? 'Closure Verified' : 'Pending'}
+                    {stepIndex === 2 ? 'Work Completed' : 'Pending'}
                   </span>
                 </div>
               </div>

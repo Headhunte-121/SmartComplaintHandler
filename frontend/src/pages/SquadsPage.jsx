@@ -233,7 +233,7 @@ export default function SquadsPage() {
       <div className="space-y-4">
         {sortedSquads.map((squad, index) => {
           const isExpanded = expandedTeamId === squad.team_id;
-          const rankLabel = index === 0 ? 'Highest Demand' : index === sortedSquads.length - 1 ? 'Optimal Capacity' : `#${index + 1}`;
+          const rankLabel = index === 0 && squad.totalActive > 0 ? 'Highest Demand' : `#${index + 1}`;
 
           return (
             <div
