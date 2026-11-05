@@ -8,6 +8,7 @@ from app.models.team import Team, MaintenanceTeam
 from app.models.ticket import Ticket
 from app.models.user import User
 from app.models.campus import CampusBuilding, CampusRoad
+from app.models.otp_challenge import OtpChallenge
 
 __all__ = [
     "Department",
@@ -17,4 +18,5 @@ __all__ = [
     "User",
     "CampusBuilding",
     "CampusRoad",
+    "OtpChallenge",
 ]

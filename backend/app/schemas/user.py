@@ -49,6 +49,7 @@ class LoginRequest(BaseModel):
 
 class OTPRequest(BaseModel):
     email: str = Field(..., description="Official IIIT-NR email address to receive OTP")
+    purpose: str = Field("register", pattern="^(register|reset)$", description="Why the code is requested: register or reset")
 
     if HAS_PYDANTIC_V2:
         model_config = ConfigDict(str_strip_whitespace=True)
@@ -173,6 +174,14 @@ class PasswordChangeRequest(BaseModel):
     """Request payload for authenticated users updating their password."""
     current_password: Optional[str] = Field(None, description="Current password (optional if transitioning from Google-only account)")
     new_password: str = Field(..., min_length=6, max_length=128, description="New account password (minimum 6 characters)")
+
+
+class PasswordResetRequest(BaseModel):
+    """Forgot-password completion: emailed code plus the new password."""
+    email: str = Field(..., description="Official IIIT-NR email address")
+    otp: str = Field(..., min_length=4, max_length=10)
+    otp_token: Optional[str] = Field(None, description="Signed OTP challenge token returned by send-otp")
+    new_password: str = Field(..., min_length=6, max_length=128)
 
 
 class UserResponse(BaseModel):

@@ -117,6 +117,14 @@ class Settings(BaseSettings):
     )
     CORS_ALLOWED_REGEX: Optional[str] = os.getenv("CORS_ALLOWED_REGEX")
 
+    # Transactional email (verification codes, notifications). Resend or SMTP; console fallback in development.
+    RESEND_API_KEY: Optional[str] = os.getenv("RESEND_API_KEY") or None
+    SMTP_HOST: Optional[str] = os.getenv("SMTP_HOST") or None
+    SMTP_PORT: int = int(os.getenv("SMTP_PORT", "587"))
+    SMTP_USER: Optional[str] = os.getenv("SMTP_USER") or None
+    SMTP_PASSWORD: Optional[str] = os.getenv("SMTP_PASSWORD") or None
+    EMAIL_FROM: str = os.getenv("EMAIL_FROM", "Campus Desk <no-reply@localhost>")
+
     # AI Classification & Triage Provider Configuration
     GROQ_API_KEY: Optional[str] = os.getenv("GROQ_API_KEY")
     DEFAULT_AI_PROVIDER: str = os.getenv("DEFAULT_AI_PROVIDER", "groq")

@@ -284,9 +284,12 @@ export function AuthProvider({ children }) {
           localStorage.getItem(AUTH_USER_KEY) ||
           sessionStorage.getItem(AUTH_USER_KEY);
 
-        if (!rawToken || !rawUser) {
+        if (!rawToken && !rawUser) {
           setCurrentUser(null);
           clearAuthStorage();
+        } else if (!rawToken || !rawUser) {
+          // Another tab is mid-way through writing a session (token saved, user not yet). Wait for its next event
+          // instead of wiping the session it is creating.
         } else {
           try {
             const parsed = enrichUser(JSON.parse(rawUser));

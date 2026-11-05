@@ -7,7 +7,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   ChevronsUpDown, ClipboardList, KeyRound, LayoutDashboard, LogOut, Map as MapIcon,
-  Moon, PlusCircle, Search, ShieldCheck, Sun, Users, UsersRound, Wrench,
+  Moon, PlusCircle, Search, Settings as SettingsIcon, ShieldCheck, Sun, Users, UsersRound, Wrench,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -127,6 +127,7 @@ export default function AppShell() {
     () => [
       ...flat.map((i) => ({ id: `go-${i.to}`, group: 'Go to', label: i.label, icon: i.icon, run: () => navigate(i.to) })),
       { id: 'theme', group: 'Preferences', label: isDark ? 'Switch to light theme' : 'Switch to dark theme', icon: isDark ? Sun : Moon, run: toggleTheme },
+      { id: 'settings', group: 'Account', label: 'Settings', icon: SettingsIcon, run: () => navigate('/settings') },
       { id: 'password', group: 'Account', label: 'Set or change password', icon: KeyRound, run: () => setPasswordOpen(true) },
       { id: 'logout', group: 'Account', label: 'Sign out', icon: LogOut, run: doLogout },
     ],
@@ -161,7 +162,7 @@ export default function AppShell() {
               className="flex h-8 w-full items-center gap-2 rounded-md border border-line bg-canvas px-2.5 text-xs text-muted transition-colors hover:border-line-strong cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
             >
               <Search size={13} aria-hidden="true" />
-              <span className="flex-1 text-left">Search or jump to</span>
+              <span className="flex-1 text-left">Search</span>
               <Kbd>{isMac ? '⌘' : 'Ctrl'}</Kbd>
               <Kbd>K</Kbd>
             </button>
@@ -199,6 +200,13 @@ export default function AppShell() {
                   <div className="mb-1.5 text-[11px] text-muted">Theme</div>
                   <Segmented size="sm" aria-label="Theme" options={THEME_OPTIONS} value={preference} onChange={setTheme} />
                 </div>
+                <Link
+                  to="/settings"
+                  role="menuitem"
+                  className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-xs text-fg hover:bg-raised cursor-pointer"
+                >
+                  <SettingsIcon size={13} aria-hidden="true" /> Settings
+                </Link>
                 <button
                   type="button"
                   role="menuitem"

@@ -62,3 +62,11 @@
   .cd-skeleton { animation: none; }
   [data-cd-anim] { animation: none !important; }
 }
+
+/* New-system controls win over the legacy .modern-app form rules while pages are migrated. */
+.modern-app .cd-root input:not([type="checkbox"]):not([type="radio"]),
+.modern-app .cd-root select,
+.modern-app .cd-root textarea { border-radius: var(--radius-control); }
+.modern-app .cd-root input:focus,
+.modern-app .cd-root select:focus,
+.modern-app .cd-root textarea:focus { border-color: rgb(var(--c-accent)); }
