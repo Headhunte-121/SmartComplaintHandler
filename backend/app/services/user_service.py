@@ -308,12 +308,14 @@ def resolve_user_metadata(email: str) -> Dict[str, str]:
             dept_name = "Computer Science & Engineering"
             dept_code = "CSE"
 
-        grad_year = (int(year) + 4) % 100
+        # Tags starting with 3 (300, 301, ...) are M.Tech programmes (2 years); 100/101/102 are B.Tech (4 years)
+        is_mtech = code.startswith("3")
+        grad_year = (int(year) + (2 if is_mtech else 4)) % 100
         return {
             "name": raw_name,
             "role": "STUDENT",
             "department_name": dept_name,
-            "identifier": f"Batch '{grad_year:02d}",
+            "identifier": f"{'M.Tech ' if is_mtech else ''}Batch '{grad_year:02d}",
         }
 
     clean_name = prefix.replace(".", " ").replace("_", " ").title().strip()
@@ -380,11 +382,10 @@ def verify_google_access_token_remote(access_token: str) -> Dict[str, Any]:
         )
 
     client_id = _get_google_client_id()
-    if not client_id and getattr(settings, "GOOGLE_STRICT_TOKEN_VERIFY", False):
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Google Sign-In is not configured on this server (missing GOOGLE_CLIENT_ID).",
-        )
+    if not client_id:
+        # Audience cannot be checked without GOOGLE_CLIENT_ID. Sign-in keeps working (Google still verified the
+        # token and the @iiitnr.edu.in domain is enforced below); set GOOGLE_CLIENT_ID on the server to enforce it.
+        logger.warning("GOOGLE_CLIENT_ID is not set on the server: Google token audience is not being checked.")
     if client_id:
         tokeninfo_url = f"{GOOGLE_TOKENINFO_URL}?{urllib.parse.urlencode({'access_token': access_token})}"
         try:
@@ -468,11 +469,10 @@ def verify_google_id_token(id_token_str: str) -> Dict[str, Any]:
             )
 
     client_id = _get_google_client_id()
-    if not client_id and getattr(settings, "GOOGLE_STRICT_TOKEN_VERIFY", False):
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Google Sign-In is not configured on this server (missing GOOGLE_CLIENT_ID).",
-        )
+    if not client_id:
+        # Audience cannot be checked without GOOGLE_CLIENT_ID. Sign-in keeps working (Google still verified the
+        # token and the @iiitnr.edu.in domain is enforced below); set GOOGLE_CLIENT_ID on the server to enforce it.
+        logger.warning("GOOGLE_CLIENT_ID is not set on the server: Google token audience is not being checked.")
     if client_id:
         aud = claims.get("aud")
         if not aud or aud != client_id:

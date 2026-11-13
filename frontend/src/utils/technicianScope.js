@@ -28,3 +28,18 @@ export function getTechnicianScopeLabel(user, squads = []) {
   if (user?.department_name) return `${user.department_name} · All Squads`;
   return 'All Squads';
 }
+
+const PRIORITY_RANK = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3 };
+
+/** Most urgent first: earliest SLA deadline (already-breached tickets come first), then priority. */
+export function sortByUrgency(tickets = []) {
+  const deadline = (t) => {
+    const ms = t?.sla_deadline ? Date.parse(t.sla_deadline) : NaN;
+    return Number.isNaN(ms) ? Infinity : ms;
+  };
+  return [...tickets].sort((a, b) => {
+    const d = deadline(a) - deadline(b);
+    if (d !== 0 && Number.isFinite(d)) return d;
+    return (PRIORITY_RANK[a.priority] ?? 9) - (PRIORITY_RANK[b.priority] ?? 9);
+  });
+}

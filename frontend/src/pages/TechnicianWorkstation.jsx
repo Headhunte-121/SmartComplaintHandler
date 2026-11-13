@@ -12,7 +12,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { fetchComplaints } from '../api/complaints';
 import { fetchSquadWorkloads } from '../api/assignment';
-import { getTechnicianScopeLabel, getTechnicianTeamId, getTechnicianTicketQuery } from '../utils/technicianScope';
+import { getTechnicianScopeLabel, getTechnicianTeamId, getTechnicianTicketQuery, sortByUrgency } from '../utils/technicianScope';
 import { updateTicketStatus, escalateTicket } from '../api/sla';
 import PriorityBadge from '../components/PriorityBadge';
 import StatusBadge from '../components/StatusBadge';
@@ -253,8 +253,8 @@ export default function TechnicianWorkstation() {
     loadWorkOrders();
   };
 
-  const activeWorkOrders = tickets.filter(
-    (t) => !['RESOLVED', 'CLOSED', 'CANCELLED'].includes(t.status)
+  const activeWorkOrders = sortByUrgency(
+    tickets.filter((t) => !['RESOLVED', 'CLOSED', 'CANCELLED'].includes(t.status))
   );
   const completedWorkOrders = tickets.filter(
     (t) => t.status === 'RESOLVED' || t.status === 'CLOSED'

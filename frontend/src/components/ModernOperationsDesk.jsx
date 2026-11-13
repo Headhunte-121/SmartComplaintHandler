@@ -37,13 +37,36 @@ import TeamWorkloadView from './TeamWorkloadView';
 import SLABreachTable from './SLABreachTable';
 import SLACountdownTimer from './SLACountdownTimer';
 import { parseAuditEntries } from './ActivityAuditLog';
+import { sortByUrgency } from '../utils/technicianScope';
 
+// '' = every open ticket; the others narrow it down (RESOLVED shows finished work)
 const STATUS_TABS = [
-  { id: '', label: 'All work' },
-  { id: 'SUBMITTED', label: 'Unassigned' },
+  { id: '', label: 'Open work' },
+  { id: 'SUBMITTED', label: 'New' },
   { id: 'IN_PROGRESS', label: 'In progress' },
-  { id: 'ESCALATED', label: 'At risk' },
+  { id: 'ON_HOLD', label: 'On hold' },
+  { id: 'AT_RISK', label: 'At risk' },
+  { id: 'RESOLVED', label: 'Resolved' },
 ];
+
+const TERMINAL_STATUSES = ['RESOLVED', 'CLOSED', 'CANCELLED'];
+
+// Map a ticket to the chart bucket by its exact department (substring matching mixed up Sanitation and IT)
+function chartBucket(ticket) {
+  switch ((ticket.department_name || '').trim().toLowerCase()) {
+    case 'it support': return 'it';
+    case 'sanitation': return 'sanitation';
+    case 'plumbing': return 'plumbing';
+    case 'electrical': return 'electrical';
+    default: return 'general';
+  }
+}
+
+function countBuckets(tickets) {
+  const c = { it: 0, sanitation: 0, plumbing: 0, electrical: 0, general: 0 };
+  tickets.forEach((t) => { c[chartBucket(t)] += 1; });
+  return c;
+}
 
 const DEPARTMENTS = [
   ['1', 'Electrical'],
@@ -99,20 +122,28 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
     try {
       setLoading(true);
       setError(null);
-      const [ticketList, squadList, breachList, remoteBuildings] = await Promise.all([
-        fetchComplaints().catch(() => []),
-        fetchSquadWorkloads().catch(() => []),
-        fetchActiveBreaches().catch(() => []),
-        fetchCampusBuildings().catch(() => []),
+      const [ticketRes, squadRes, breachRes, buildingRes] = await Promise.allSettled([
+        fetchComplaints({ limit: 1000 }),
+        fetchSquadWorkloads(),
+        fetchActiveBreaches(),
+        fetchCampusBuildings(),
       ]);
-      setTickets(Array.isArray(ticketList) ? ticketList : []);
-      setSquads(Array.isArray(squadList) ? squadList : []);
-      setBreaches(Array.isArray(breachList) ? breachList : []);
-      if (Array.isArray(remoteBuildings) && remoteBuildings.length > 0) {
-        setBuildings(remoteBuildings);
+
+      // Tickets are essential: on failure keep what is already on screen and say so, never show a fake "all clear"
+      if (ticketRes.status === 'fulfilled') {
+        setTickets(Array.isArray(ticketRes.value) ? ticketRes.value : []);
+      } else {
+        const err = ticketRes.reason;
+        setError(
+          err?.response?.data?.detail ||
+            'Could not reach the server, so the figures below may be out of date. Check your connection and retry.'
+        );
       }
-    } catch (err) {
-      setError(err.response?.data?.detail || err.message || 'Failed to load live telemetry.');
+      if (squadRes.status === 'fulfilled') setSquads(Array.isArray(squadRes.value) ? squadRes.value : []);
+      if (breachRes.status === 'fulfilled') setBreaches(Array.isArray(breachRes.value) ? breachRes.value : []);
+      if (buildingRes.status === 'fulfilled' && Array.isArray(buildingRes.value) && buildingRes.value.length > 0) {
+        setBuildings(buildingRes.value);
+      }
     } finally {
       setLoading(false);
     }
@@ -144,7 +175,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
   // Operational actions
   const handleStartWork = async (ticket) => {
     try {
-      await updateTicketStatus(ticket.id, 'IN_PROGRESS', 'Technician dispatched and commenced physical repair.', currentUser?.name);
+      await updateTicketStatus(ticket.id, 'IN_PROGRESS', `Repair started by ${currentUser?.name || 'staff'}.`, currentUser?.name);
       showToast(`${ticket.tracking_code} is now in progress.`);
       loadData();
     } catch (err) {
@@ -170,7 +201,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
 
   const handleOpenClearEscalation = (ticket) => {
     setClearEscalateTarget(ticket);
-    setClearEscalateDirective('Directorate clearance granted: Spare parts / resource blocker resolved. Resuming repair.');
+    setClearEscalateDirective('Escalation reviewed: blocker resolved, resuming repair.');
   };
 
   const handleConfirmClearEscalation = async (e) => {
@@ -181,7 +212,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
       await updateTicketStatus(
         clearEscalateTarget.id,
         'IN_PROGRESS',
-        `Directorate clearance: ${clearEscalateDirective.trim()}`,
+        `Escalation cleared by ${currentUser?.name || 'supervisor'}: ${clearEscalateDirective.trim()}`,
         currentUser?.name
       );
       showToast(`${clearEscalateTarget.tracking_code} escalation cleared. Resumed in progress.`);
@@ -226,10 +257,20 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
 
   // Filtered tickets
   const filteredTickets = useMemo(() => {
-    return tickets.filter((ticket) => {
+    const breachedIds = new Set(breaches.filter((b) => b.is_breached).map((b) => b.ticket_id));
+    const matching = tickets.filter((ticket) => {
       if (selectedDept && String(ticket.department_id) !== selectedDept) return false;
       if (selectedPriority && ticket.priority !== selectedPriority) return false;
-      if (selectedStatus && ticket.status !== selectedStatus) return false;
+      if (selectedStatus === '') {
+        if (TERMINAL_STATUSES.includes(ticket.status)) return false;
+      } else if (selectedStatus === 'RESOLVED') {
+        if (!['RESOLVED', 'CLOSED'].includes(ticket.status)) return false;
+      } else if (selectedStatus === 'AT_RISK') {
+        if (TERMINAL_STATUSES.includes(ticket.status)) return false;
+        if (ticket.status !== 'ESCALATED' && !breachedIds.has(ticket.id)) return false;
+      } else if (ticket.status !== selectedStatus) {
+        return false;
+      }
       if (selectedBuildingId) {
         const b = buildings.find((x) => x.id === selectedBuildingId);
         if (b) {
@@ -249,7 +290,9 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
         )
       );
     });
-  }, [tickets, selectedDept, selectedPriority, selectedStatus, selectedBuildingId, searchQuery, buildings]);
+    // Open work is shown most-urgent first; the Resolved tab stays newest first (API order)
+    return selectedStatus === 'RESOLVED' ? matching : sortByUrgency(matching);
+  }, [tickets, breaches, selectedDept, selectedPriority, selectedStatus, selectedBuildingId, searchQuery, buildings]);
 
   // Building structures with active loads and alerts
   const buildingStructures = useMemo(() => {
@@ -340,12 +383,8 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
           return ticketDate.toDateString() === day.dateString;
         });
 
-        const it = realMatches.filter((t) => (t.department_name || '').toLowerCase().includes('it')).length;
-        const sanitation = realMatches.filter((t) => (t.department_name || '').toLowerCase().includes('sanit')).length;
-        const plumbing = realMatches.filter((t) => (t.department_name || '').toLowerCase().includes('plumb')).length;
-        const electrical = realMatches.filter((t) => (t.department_name || '').toLowerCase().includes('electr')).length;
-        const general = Math.max(0, realMatches.length - (it + sanitation + plumbing + electrical));
-        const total = it + sanitation + plumbing + electrical + general;
+        const { it, sanitation, plumbing, electrical, general } = countBuckets(realMatches);
+        const total = realMatches.length;
 
         return {
           key: day.key,
@@ -384,12 +423,8 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
         return h >= block.startHour && h < block.endHour;
       });
 
-      const it = realMatches.filter((t) => (t.department_name || '').toLowerCase().includes('it')).length;
-      const sanitation = realMatches.filter((t) => (t.department_name || '').toLowerCase().includes('sanit')).length;
-      const plumbing = realMatches.filter((t) => (t.department_name || '').toLowerCase().includes('plumb')).length;
-      const electrical = realMatches.filter((t) => (t.department_name || '').toLowerCase().includes('electr')).length;
-      const general = Math.max(0, realMatches.length - (it + sanitation + plumbing + electrical));
-      const total = it + sanitation + plumbing + electrical + general;
+      const { it, sanitation, plumbing, electrical, general } = countBuckets(realMatches);
+      const total = realMatches.length;
 
       return {
         key: block.key,
@@ -500,10 +535,10 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
                       {isSuperAdminMode ? 'Super Administrator' : 'Operations Administrator'}
                     </span>
                     <span className="px-2.5 py-0.5 rounded-lg border border-white/[0.08] bg-white/[0.02] font-mono text-[11px] text-zinc-400">
-                      17 Campus Buildings
+                      {buildings.length} Campus Buildings
                     </span>
                     <span className="px-2.5 py-0.5 rounded-lg border border-white/[0.08] bg-white/[0.02] font-mono text-[11px] text-zinc-400">
-                      6 Maintenance Trades
+                      {DEPARTMENTS.length} Maintenance Trades
                     </span>
                   </div>
                 </div>
@@ -719,7 +754,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
                       </button>
                     </div>
                     <span className="rounded-md bg-white/[0.05] border border-white/10 px-2 py-0.5 text-[10px] font-mono text-zinc-400">
-                      {volumeMode === 'daily' ? '7-Day telemetry' : '24-Hour cycle'} ({tickets.length} total)
+                      {volumeMode === 'daily' ? 'Last 7 days' : 'By time of day, all tickets'} ({tickets.length} tickets loaded)
                     </span>
                   </div>
                 </div>

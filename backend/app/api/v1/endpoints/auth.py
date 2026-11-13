@@ -238,8 +238,10 @@ def assign_staff_squad(
                 user.department_id = team.department_id
                 user.department_name = team.department.name
         else:
-            user.team_id = payload.team_id
-            user.team_name = payload.team_name
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Squad with ID {payload.team_id} was not found.",
+            )
     elif payload.team_name is not None:
         user.team_name = payload.team_name
     if payload.department_name:

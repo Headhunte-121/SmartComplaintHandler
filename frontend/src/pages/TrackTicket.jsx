@@ -34,7 +34,6 @@ export default function TrackTicket() {
       setError(null);
       const data = await fetchTicketByCode(clean);
       setTicket(data);
-      setSearchParams({ code: clean });
     } catch (err) {
       setTicket(null);
       setError(err.response?.data?.detail || `No ticket found matching '${clean}'. Please verify the tracking code.`);
@@ -55,6 +54,7 @@ export default function TrackTicket() {
       .catch(() => {});
   }, [currentUser?.email]);
 
+  // The URL (?code=...) is the single source of truth: one lookup per change
   useEffect(() => {
     const initialCode = searchParams.get('code');
     if (initialCode) {
@@ -62,6 +62,16 @@ export default function TrackTicket() {
       performLookup(initialCode);
     }
   }, [searchParams]);
+
+  const submitLookup = (rawCode) => {
+    const clean = (rawCode || '').trim().toUpperCase();
+    if (!clean) return;
+    if (searchParams.get('code') === clean) {
+      performLookup(clean); // same code again: refresh the result
+    } else {
+      setSearchParams({ code: clean });
+    }
+  };
 
   const handleCopyCode = (code) => {
     if (navigator.clipboard) {
@@ -79,25 +89,19 @@ export default function TrackTicket() {
       case 'IN_PROGRESS':
       case 'ASSIGNED':
       case 'ESCALATED':
+      case 'ON_HOLD':
         return 1;
       default:
         return 0;
     }
   };
 
-  const getStatusBadgeClass = (status) => {
+  const middleStepLabel = (status) => {
     switch (status) {
-      case 'RESOLVED':
-      case 'CLOSED':
-        return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30';
-      case 'IN_PROGRESS':
-        return 'bg-blue-500/10 text-blue-400 border-blue-500/30';
-      case 'ESCALATED':
-        return 'bg-rose-500/10 text-rose-400 border-rose-500/30';
-      case 'ASSIGNED':
-        return 'bg-purple-500/10 text-purple-400 border-purple-500/30';
-      default:
-        return 'bg-amber-500/10 text-amber-400 border-amber-500/30';
+      case 'ESCALATED': return 'Escalated';
+      case 'ON_HOLD': return 'Paused';
+      case 'ASSIGNED': return 'Assigned';
+      default: return 'In Repair';
     }
   };
 
@@ -151,7 +155,7 @@ export default function TrackTicket() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              performLookup(searchCode);
+              submitLookup(searchCode);
             }}
             className="flex flex-col sm:flex-row gap-3"
           >
@@ -160,7 +164,7 @@ export default function TrackTicket() {
                 type="text"
                 value={searchCode}
                 onChange={(e) => setSearchCode(e.target.value.toUpperCase())}
-                placeholder="Enter Tracking Code (e.g. SCH-20261015-AB12CD)"
+                placeholder="Enter Tracking Code (e.g. TICK-8YEQ)"
                 className="w-full px-4 py-3 pl-10 rounded-xl border border-white/[0.1] bg-[#121317] text-white font-mono uppercase text-xs sm:text-sm tracking-wider placeholder-zinc-500 focus:outline-none focus:border-white/40 focus:ring-1 focus:ring-white/20 transition-all"
               />
               <Search size={16} className="absolute left-3.5 top-3.5 text-zinc-400" />
@@ -195,7 +199,7 @@ export default function TrackTicket() {
                   type="button"
                   onClick={() => {
                     setSearchCode(item.tracking_code);
-                    performLookup(item.tracking_code);
+                    submitLookup(item.tracking_code);
                   }}
                   className="px-2.5 py-1 rounded-lg font-mono text-[11px] font-bold border border-white/[0.08] bg-white/[0.03] hover:border-indigo-500/30 hover:bg-indigo-500/10 text-zinc-300 hover:text-indigo-200 cursor-pointer transition shadow-xs"
                 >
@@ -262,6 +266,30 @@ export default function TrackTicket() {
               </div>
             )}
 
+            {ticket.status === 'ON_HOLD' && (
+              <div className="p-4 rounded-xl border border-amber-500/40 bg-amber-950/30 text-xs font-semibold flex items-start gap-3 text-amber-300">
+                <Clock size={18} className="text-amber-400 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold block">Work Temporarily Paused</span>
+                  <span className="text-[11px] opacity-90 mt-0.5 block">
+                    The squad has paused this repair (for example while waiting for a part or access). It will resume as soon as the blocker is cleared; see the activity log below for the reason.
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {ticket.status === 'CANCELLED' && (
+              <div className="p-4 rounded-xl border border-zinc-500/40 bg-zinc-900/60 text-xs font-semibold flex items-start gap-3 text-zinc-300">
+                <AlertTriangle size={18} className="text-zinc-400 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold block">Request Cancelled</span>
+                  <span className="text-[11px] opacity-90 mt-0.5 block">
+                    This request was cancelled and no further work is planned. File a new request if the problem still exists.
+                  </span>
+                </div>
+              </div>
+            )}
+
             {/* 3-Step Milestone Pipeline */}
             <div className="p-5 sm:p-6 rounded-2xl border border-white/[0.08] bg-[#07080c] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
               <div className="relative flex items-center justify-between px-2 sm:px-8 py-3">
@@ -298,7 +326,7 @@ export default function TrackTicket() {
                   <span className={`text-xs font-bold mt-2 ${
                     stepIndex >= 1 ? 'text-white' : 'text-zinc-500'
                   }`}>
-                    {ticket.status === 'ESCALATED' ? 'Escalated' : 'In Repair'}
+                    {middleStepLabel(ticket.status)}
                   </span>
                   <span className="text-[10px] font-mono mt-0.5 text-zinc-500">
                     {ticket.assigned_team_name || 'Squad Dispatched'}
