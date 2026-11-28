@@ -1,7 +1,4 @@
-/**
- * SmartComplaintHandler - Atomic Priority Badge Component
- * High-Contrast Dark Command Twin & Adaptive Theme Support
- */
+/** Badge showing ticket priority. */
 import React from 'react';
 
 const PRIORITY_CONFIG = {

@@ -1,7 +1,4 @@
-/**
- * SmartComplaintHandler - Submit Maintenance Request Workstation
- * Glossy Obsidian Command Desk Standard with Smoked Black Glass
- */
+/** Complaint submission form. */
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';

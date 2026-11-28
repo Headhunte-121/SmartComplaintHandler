@@ -1,11 +1,4 @@
-/**
- * frontend/src/data/campusTwin/campusLabsAndRooms.js
- *
- * Lightweight client metadata presets for IIIT Naya Raipur.
- * Canonical campus entities (buildings, polygons, floors, and rooms) are stored
- * and managed strictly in the backend database (API: /api/v1/campus/buildings & /campus/roads).
- * Zero static building dictionaries in frontend bundle.
- */
+/** Rooms and laboratories by building. */
 
 export const IIITNR_CAMPUS_METADATA = {
   instituteName: 'Dr. SPM IIIT Naya Raipur',

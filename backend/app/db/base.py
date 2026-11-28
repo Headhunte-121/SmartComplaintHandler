@@ -1,8 +1,4 @@
-"""
-SmartComplaintHandler - Database Base Re-export
-Blueprint Reference: V1/M1/backend/03_declarative_base.md
-Role: Re-exports Declarative Base for migrations and engine metadata.
-"""
+"""Declarative base with all models registered."""
 from app.models.base import Base
 from app.models.department import Department
 from app.models.team import MaintenanceTeam

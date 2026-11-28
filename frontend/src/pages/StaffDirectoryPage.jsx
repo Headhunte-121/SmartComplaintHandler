@@ -1,12 +1,4 @@
-/**
- * SmartComplaintHandler - Staff Directory & RBAC Access Management
- * High-Density Obsidian Command Desk Standard:
- *  - Deep Space Obsidian canvas (#090d14)
- *  - Directorate Staff & RBAC Governance Grid with multi-level role badges
- *  - Instant search & role filter with staff count telemetry
- *  - Glass Add Staff modal with institutional email validation
- *  - Secure data purge drawer with double confirmation
- */
+/** Staff account management for the super admin. */
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import DepartmentBadge from '../components/DepartmentBadge';

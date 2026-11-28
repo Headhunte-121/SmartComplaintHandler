@@ -1,8 +1,4 @@
-"""
-SmartComplaintHandler - Directorate SuperAdmin Telemetry & Supervisory Endpoints
-Role: Executive telemetry aggregation, cross-department operational radar,
-      squad utilization metrics, and supervisory governance for Directorate.
-"""
+"""Campus-wide metrics for administrators."""
 from datetime import timezone
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends

@@ -1,8 +1,4 @@
-"""
-SmartComplaintHandler - User Authentication & Administration Schemas
-Role: Pydantic DTOs for @iiitnr.edu.in registration, login, Google Workspace OAuth2/OIDC SSO,
-      student hostel/room profile management, JWT access/refresh token payloads, and admin creation.
-"""
+"""Request and response models for authentication and user accounts."""
 from datetime import datetime, timezone
 from typing import Optional
 from pydantic import BaseModel, Field

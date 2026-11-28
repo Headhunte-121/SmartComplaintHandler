@@ -1,8 +1,4 @@
-"""
-SmartComplaintHandler - Ticket ORM Model
-Blueprint Reference: V1/M1/backend/06_ticket_model.md
-Role: Core closed-loop complaint entity holding tracking codes, priority, SLA deadlines, and audit notes.
-"""
+"""Complaint tickets."""
 from datetime import datetime, timezone
 from typing import Optional
 from sqlalchemy import String, Text, DateTime, ForeignKey, Integer

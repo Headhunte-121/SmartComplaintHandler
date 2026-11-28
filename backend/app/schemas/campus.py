@@ -1,7 +1,4 @@
-"""
-SmartComplaintHandler - Campus Digital Twin Infrastructure Schemas
-Role: Pydantic schemas validating building, floor, room, and GIS geometry payloads.
-"""
+"""Request models for campus map data."""
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field, ConfigDict
 

@@ -1,9 +1,4 @@
-"""
-SmartComplaintHandler - Campus Building and Road ORM Models
-Role: Persistent geospatial digital twin infrastructure stored in database
-      (Supabase PostgreSQL in production, SQLite locally).
-Data Source: Ground-truth GIS entities from frontend/public/iiitnr_gis_studio.html.
-"""
+"""Campus buildings and roads."""
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 from sqlalchemy import String, Text, DateTime, Integer, JSON

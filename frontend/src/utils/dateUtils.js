@@ -1,9 +1,4 @@
-/**
- * SmartComplaintHandler - Safe UTC Date & SLA Utilities
- * Blueprint Reference: V1/M5/frontend/02_sla_countdown_timer.md
- * Role: Ensures timestamps without explicit timezone offsets (naive timestamps from DB)
- *       are parsed as UTC rather than the client browser's local timezone (preventing IST 5.5-hour skew).
- */
+/** Date parsing helpers. */
 
 export function parseUtcTimestamp(ts) {
   if (!ts) return null;

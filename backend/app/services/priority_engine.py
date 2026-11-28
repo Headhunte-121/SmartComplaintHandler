@@ -1,18 +1,14 @@
-"""
-SmartComplaintHandler - Priority Scoring Engine
-Blueprint Reference: V1/M3/backend/01_priority_engine.md
-Role: Evaluates urgency indicators to calculate priority level (CRITICAL, HIGH, MEDIUM, LOW).
-"""
+"""Rule-based priority calculation."""
 import re
 from typing import Any, Dict, List, Set
 
-# Item 1: Standardized Priority String Constants
+# Standardized Priority String Constants
 PRIORITY_CRITICAL: str = "CRITICAL"
 PRIORITY_HIGH: str = "HIGH"
 PRIORITY_MEDIUM: str = "MEDIUM"
 PRIORITY_LOW: str = "LOW"
 
-# Item 2: Severity Indicator Keyword Dictionaries
+# Severity Indicator Keyword Dictionaries
 CRITICAL_KEYWORDS: Set[str] = {
     "fire",
     "spark",

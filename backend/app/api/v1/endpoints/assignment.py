@@ -1,8 +1,4 @@
-"""
-SmartComplaintHandler - Workload & Dispatch Endpoints
-Blueprint Reference: V1/M4/backend/05_assignment_endpoints.md
-Role: REST routes for viewing squad workloads (/teams/workloads) and RBAC-protected ticket reassignment (/tickets/{ticket_id}/reassign).
-"""
+"""Squad workload and ticket reassignment routes."""
 from datetime import datetime, timezone
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status

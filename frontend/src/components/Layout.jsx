@@ -1,7 +1,9 @@
+/** Authenticated page shell with the sidebar. */
+
 import React, { useState } from 'react';
 import { Outlet, Navigate, useLocation, Link } from 'react-router-dom';
 import { Menu } from 'lucide-react';
-import ModernSidebar from './ModernSidebar';
+import Sidebar from './Sidebar';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 
@@ -81,7 +83,7 @@ export default function Layout() {
       </header>
 
       {/* Universal Desktop & Mobile Sidebar */}
-      <ModernSidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
+      <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
 
       {/* Main Content Viewport */}
       <div className="min-w-0 flex-1 w-full bg-[#050608] text-zinc-100">

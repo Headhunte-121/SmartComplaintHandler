@@ -1,9 +1,4 @@
-"""
-SmartComplaintHandler - Application Settings & Configuration
-Blueprint Reference: V1/M1/backend/01_config_and_env.md
-Role: Production-grade Pydantic BaseSettings loading environment variables for Vercel Serverless,
-      Supabase PostgreSQL connection pooling, JWT cryptography with key rotation, and Google Workspace OAuth2/OIDC.
-"""
+"""Application settings loaded from environment variables."""
 import os
 import sys
 from typing import List, Optional

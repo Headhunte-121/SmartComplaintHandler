@@ -1,8 +1,4 @@
-"""
-SmartComplaintHandler - Priority & Triage REST API Endpoints
-Blueprint Reference: V1/M3/backend/05_priority_endpoints.md
-Role: REST presentation controllers for stateless real-time triage preview and RBAC-protected priority overrides.
-"""
+"""Triage preview and priority override routes."""
 from typing import Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy.orm import Session

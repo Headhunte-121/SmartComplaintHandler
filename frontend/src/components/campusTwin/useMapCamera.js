@@ -1,17 +1,4 @@
-/**
- * frontend/src/components/campusTwin/useMapCamera.js
- *
- * High-Precision, Physics-Based Camera Navigation Engine for IIIT Naya Raipur 2D Digital Twin.
- * Features:
- * - 60/120 FPS requestAnimationFrame continuous animation engine (No jarring CSS matrix transitions)
- * - Invariant focal-point-preserving zoom (Exact SVG cursor & touch centroid pinning)
- * - True Screen-to-SVG matrix transform via getScreenCTM().inverse() (Letterbox immune)
- * - Inertial drag-and-flick kinetic momentum with exponential decay friction (mu = 0.92)
- * - Cinematic smooth flyTo camera controller with dynamic distance-based Quintic Hermite easing
- * - Viewport-aware optical framing (Centers targets cleanly away from open Place Cards)
- * - Mobile dual-touch simultaneous pinch-to-zoom & two-finger pan
- * - Center-anchored toolbar zoom (+ / -) and overview reset
- */
+/** Pan and zoom behaviour for the campus map. */
 
 import { useState, useRef, useCallback, useEffect } from 'react';
 

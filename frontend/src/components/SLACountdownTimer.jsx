@@ -1,8 +1,4 @@
-/**
- * SmartComplaintHandler - SLA Countdown Timer
- * Blueprint Reference: V1/M5/frontend/02_sla_countdown_timer.md
- * Role: Dynamic countdown pill ticking every second; high-contrast dark command center styling.
- */
+/** Live countdown to a ticket's SLA deadline. */
 import React, { useState, useEffect } from 'react';
 import { parseUtcTimestamp } from '../utils/dateUtils';
 

@@ -1,11 +1,7 @@
-/**
- * SmartComplaintHandler - Facilities Operations Desk
- * Role: Primary operational workstation for institutional Facility Admins.
- * Powered by ModernOperationsDesk with role-isolated 'admin' configuration.
- */
+/** Facility admin operations desk. */
 import React from 'react';
-import ModernOperationsDesk from '../components/ModernOperationsDesk';
+import OperationsDesk from '../components/OperationsDesk';
 
 export default function AdminDashboard() {
-  return <ModernOperationsDesk mode="admin" />;
+  return <OperationsDesk mode="admin" />;
 }

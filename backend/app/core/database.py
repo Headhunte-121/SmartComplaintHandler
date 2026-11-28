@@ -1,9 +1,4 @@
-"""
-SmartComplaintHandler - Database Engine & Sessionmaker (Supabase PostgreSQL & SQLite)
-Blueprint Reference: V1/M1/backend/02_database.md
-Role: Production SQLAlchemy 2.0 engine configured for Supabase Transaction/Session Poolers
-      on Vercel Serverless (NullPool) and persistent environments (QueuePool with keepalives).
-"""
+"""SQLAlchemy engine and session factory for PostgreSQL and SQLite."""
 import os
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 from sqlalchemy import create_engine, event

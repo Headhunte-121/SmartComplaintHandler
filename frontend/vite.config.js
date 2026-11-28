@@ -1,6 +1,5 @@
 /**
  * SmartComplaintHandler - Vite Configuration
- * Blueprint Reference: V1/M1/frontend/01_vite_tailwind_config.md
  * Role: Vite bundler with reverse proxy routing /api requests to FastAPI :8000.
  */
 import { defineConfig } from 'vite';

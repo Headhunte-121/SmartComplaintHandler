@@ -1,14 +1,4 @@
-/**
- * SmartComplaintHandler - Ultra-Modern Enterprise Command Desk
- * Pixel-Perfect match to reference design (High-Density Nexus Telemetry):
- *  - Official circular IIIT-NR Logo emblem on top-left sidebar
- *  - High-res Campus Digital Twin with realistic architectural masterplan, glowing Apple Maps-style pins,
- *    landmark pills (Academic, Canteen, Auditorium, Hostels), layer switch & compass zoom controls
- *  - Authentic Stacked Request Volume Bar Chart with left Y-axis labels (320, 240, 160, 80, 0),
- *    dashed horizontal grid lines, 5 bold stacked department color blocks, and hour markers
- *  - Dynamic multi-segmented radial Donut gauge & 20-capsule segmented pill progress bar
- *  - Sleek dark obsidian glassmorphism throughout all buttons, filters, pagination, and modals
- */
+/** Operations desk for admins and the super admin: metrics, charts and the ticket queue. */
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -79,7 +69,7 @@ const DEPARTMENTS = [
 
 const PAGE_SIZE = 15;
 
-export default function ModernOperationsDesk({ mode = 'superadmin' }) {
+export default function OperationsDesk({ mode = 'superadmin' }) {
   const isSuperAdminMode = mode === 'superadmin';
   const location = useLocation();
   const navigate = useNavigate();
@@ -779,7 +769,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
                       <div className="absolute inset-x-0 top-3/4 border-b border-dashed border-white/[0.08]" />
                       <div className="absolute inset-x-0 bottom-5 border-b border-white/[0.12]" />
 
-                      {/* Real Stacked Bars (Vaulto Architecture: Capsule Wells with Glowing Orange Peak) */}
+                      {/* Real Stacked Bars */}
                       <div className="absolute inset-0 bottom-5 flex items-end justify-between px-2 gap-2 sm:gap-3">
                         {volumeData.map((d, idx) => {
                           const isToday = volumeMode === 'daily' && (d.label === 'Today' || idx === volumeData.length - 1);
@@ -788,7 +778,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
 
                           return (
                             <div key={d.key} className="flex-1 flex flex-col items-center h-full justify-end group relative">
-                              {/* Capsule Well Track (Vaulto Style) */}
+                              {/* Bar track */}
                               <div className={`w-full max-w-[34px] h-full rounded-xl bg-[#161720] border p-1 flex flex-col justify-end transition-all duration-300 ${
                                 isCurrent
                                   ? 'border-white/[0.12] bg-[#161822]'
@@ -809,7 +799,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
                                     {d.it > 0 && <div style={{ flexGrow: d.it }} className="w-full bg-[#3b82f6] min-h-[2px]" title={`IT Support: ${d.it}`} />}
                                   </div>
                                 ) : (
-                                  /* Empty day track fill with glowing accent if current */
+                                  /* Empty bar */
                                   <div
                                     className={`w-full h-2 rounded-full transition-all ${
                                       isCurrent
@@ -832,7 +822,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
                         })}
                       </div>
 
-                      {/* X-Axis Labels (Vaulto Glowing Dot for Today / Current Hour) */}
+                      {/* X-Axis Labels */}
                       <div className="absolute inset-x-0 bottom-0 flex justify-between px-2">
                         {volumeData.map((d) => {
                           const isHighlight = volumeMode === 'daily' ? d.label === 'Today' : d.isCurrent;
@@ -1145,7 +1135,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
               </div>
             </div>
 
-            {/* TAB CONTENT 1: CAMPUS STRUCTURES (Matching Reference Table) */}
+            {/* TAB CONTENT 1: CAMPUS STRUCTURES */}
             {activeTableTab === 'structures' && (
               <div className="overflow-x-auto mt-2">
                 <table className="w-full min-w-[850px] text-left">
@@ -1426,7 +1416,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
               </div>
             )}
 
-            {/* Pagination / Summary Bar (Matching Reference) */}
+            {/* Pagination / Summary Bar */}
             <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between border-t border-white/[0.06] pt-3 text-xs text-slate-400 gap-2">
               <div>
                 Showing {activeItems.length > 0 ? (currentPage - 1) * PAGE_SIZE + 1 : 0} to{' '}
@@ -1498,7 +1488,7 @@ export default function ModernOperationsDesk({ mode = 'superadmin' }) {
         }}
       />
 
-      {/* Modern Obsidian Escalate Modal */}
+      {/* Escalation dialog */}
       {escalateTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4 animate-fade-in">
           <form

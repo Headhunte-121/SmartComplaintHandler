@@ -1,9 +1,4 @@
-"""
-SmartComplaintHandler - Campus Digital Twin Infrastructure Endpoints
-Role: Manages persistent campus buildings, floors, rooms, and geospatial coordinates
-      directly in the database (Supabase PostgreSQL / SQLite).
-Data Source: Authoritative ground-truth GIS entities from frontend/public/iiitnr_gis_studio.html.
-"""
+"""Campus building and road routes."""
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
@@ -173,8 +168,7 @@ def sync_campus_data(
     current_user: Optional[UserResponse] = Depends(require_roles(["SUPER_ADMIN", "ADMIN"])),
 ) -> Dict[str, Any]:
     """
-    Directly persists buildings and roads drawn in frontend/public/iiitnr_gis_studio.html
-    into the database.
+    Persists buildings and roads from a GIS export into the database.
     """
     synced_b = 0
     synced_r = 0

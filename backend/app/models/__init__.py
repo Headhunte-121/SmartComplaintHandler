@@ -1,8 +1,4 @@
-"""
-SmartComplaintHandler - Models Package Aggregator & Domain Facade
-Blueprint Reference: V1/M1/backend/07_models_init.md
-Role: Exposes all ORM entities and registers schemas into Base.metadata.
-"""
+"""Database models."""
 from app.models.department import Department
 from app.models.team import Team, MaintenanceTeam
 from app.models.ticket import Ticket

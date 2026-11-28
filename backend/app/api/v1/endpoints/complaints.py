@@ -1,9 +1,4 @@
-"""
-SmartComplaintHandler - Complaint & Ticket Endpoints
-Blueprint Reference: V1/M2/backend/05_complaint_endpoints.md
-Role: REST routes for student complaint submission (POST), status tracking by code (GET),
-      and IDOR-protected listing & feedback endpoints.
-"""
+"""Complaint submission, listing, tracking, feedback and staff update routes."""
 from datetime import datetime, timezone
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -205,7 +200,6 @@ def submit_feedback(
     db: Session = Depends(get_db),
 ) -> TicketResponse:
     """
-    Module M5 Closed-Loop Feedback:
     Submit satisfaction score (1-5 stars) and review comments for a resolved campus ticket.
     Verifies ticket ownership when called by an authenticated student.
     """

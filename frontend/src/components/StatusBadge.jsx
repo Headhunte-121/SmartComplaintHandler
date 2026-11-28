@@ -1,8 +1,4 @@
-/**
- * SmartComplaintHandler - Unified Status Badge Component
- * Guarantees visual distinction across all ticket lifecycle states
- * while maintaining the dark obsidian / smoked glass design language.
- */
+/** Badge showing ticket status. */
 import React from 'react';
 import { Clock, Play, Pause, AlertTriangle, CheckCircle2, UserCheck, ShieldAlert } from 'lucide-react';
 

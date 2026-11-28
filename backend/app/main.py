@@ -1,9 +1,4 @@
-"""
-SmartComplaintHandler - FastAPI Application Entry Point
-Blueprint Reference: V1/M1/backend/09_fastapi_app.md
-Role: Mounts hardened CORS middleware, security headers, sanitized global exception handler
-      (preventing SQL/credential leaks in production), schema initialization, and master API router.
-"""
+"""FastAPI application: middleware, security headers, error handling and startup."""
 from contextlib import asynccontextmanager
 import logging
 import os

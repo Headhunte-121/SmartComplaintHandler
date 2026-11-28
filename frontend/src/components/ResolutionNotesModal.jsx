@@ -1,7 +1,4 @@
-/**
- * SmartComplaintHandler - Staff Ticket Resolution Modal
- * Styled in High-Density Obsidian Glassmorphic Theme to match modern Operations Desk.
- */
+/** Dialog for recording the resolution of a ticket. */
 import React, { useState, useEffect } from 'react';
 import { CheckCircle2, Wrench, AlertTriangle, X } from 'lucide-react';
 import { resolveTicket } from '../api/sla';

@@ -1,8 +1,4 @@
-/**
- * SmartComplaintHandler - SLA Breach Escalation Panel
- * Blueprint Reference: V1/M5/frontend/04_sla_breach_table.md
- * Role: Supervisory exception monitoring workstation surfacing overdue and near-breach tickets with dual theme styling.
- */
+/** Table of tickets at or past their SLA deadline. */
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { fetchActiveBreaches } from '../api/sla';

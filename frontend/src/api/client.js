@@ -1,9 +1,4 @@
-/**
- * SmartComplaintHandler - Base API Client
- * Blueprint Reference: V1/M1/frontend/02_base_api_client.md
- * Role: Configures Axios instance with normalized base URL, automatic /api/v1 suffix guard,
- *       proactive JWT expiration checking, Bearer token injection, and automatic 401 refresh rotation.
- */
+/** Shared Axios client: base URL, bearer token injection and token refresh. */
 import axios from 'axios';
 
 export const AUTH_TOKEN_KEY = 'smart_complaint_auth_token';

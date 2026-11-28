@@ -1,9 +1,4 @@
-"""
-SmartComplaintHandler - Database Session & Authentication Dependencies
-Blueprint Reference: V1/M1/backend/09_api_deps.md
-Role: FastAPI dependency injectors yielding SQLAlchemy sessions, verifying JWT Bearer tokens,
-      and enforcing Role-Based Access Control (RBAC) across protected operational endpoints.
-"""
+"""Request dependencies: database session, current user and role checks."""
 from typing import Callable, Generator, Optional, Sequence
 from fastapi import Depends, Header, HTTPException, status
 from sqlalchemy.orm import Session

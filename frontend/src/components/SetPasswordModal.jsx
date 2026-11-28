@@ -1,10 +1,4 @@
-/**
- * SmartComplaintHandler - Set / Change Account Password Modal
- * High-Density Obsidian Command Desk Standard:
- *  - Translucent obsidian glassmorphic dialog with specular sheen
- *  - 4-Bar segmented password telemetry gauge
- *  - Supports dual Google SSO / Email-Password authentication
- */
+/** Dialog for setting or changing the account password. */
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { KeyRound, Shield, CheckCircle2, AlertTriangle, X } from 'lucide-react';

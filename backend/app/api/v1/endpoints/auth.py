@@ -1,9 +1,4 @@
-"""
-SmartComplaintHandler - Authentication & Super Admin Endpoints
-Role: Institutional registration, login with persistent Remember Me sessions,
-      Google Workspace OAuth2/OIDC SSO strictly restricted to @iiitnr.edu.in,
-      student hostel & room number profile persistence, JWT access/refresh lifecycle, password updates, and RBAC-protected Super Admin operations.
-"""
+"""Authentication, profile and staff administration routes."""
 from typing import List, Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy.orm import Session

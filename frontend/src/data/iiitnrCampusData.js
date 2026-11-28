@@ -1,9 +1,4 @@
-/**
- * frontend/src/data/iiitnrCampusData.js
- * Clean Facade Module for IIIT Naya Raipur Interactive Campus Digital Twin.
- * Synchronized with the backend database (Supabase PostgreSQL / SQLite) and
- * authoritative GIS ground-truth from frontend/public/iiitnr_gis_studio.html.
- */
+/** Campus building directory and lookup helpers. */
 
 import {
   CAMPUS_VIEWBOX,

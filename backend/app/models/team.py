@@ -1,8 +1,4 @@
-"""
-SmartComplaintHandler - Maintenance Team ORM Model
-Blueprint Reference: V1/M1/backend/05_team_model.md
-Role: Maintenance squads linked to departments, tracking active work queues and capacity.
-"""
+"""Maintenance squads."""
 from sqlalchemy import String, Integer, Boolean, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.base import Base

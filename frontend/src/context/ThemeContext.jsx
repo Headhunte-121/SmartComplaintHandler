@@ -1,7 +1,4 @@
-/**
- * SmartComplaintHandler - Global Theme Context
- * Manages Obsidian Dark Theme with localStorage persistence and FOUC prevention.
- */
+/** Theme state. */
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const ThemeContext = createContext({

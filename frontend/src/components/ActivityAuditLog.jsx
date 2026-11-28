@@ -1,8 +1,4 @@
-/**
- * SmartComplaintHandler - Activity & Institutional Audit Log
- * Renders structured audit trails, status transitions, squad dispatches,
- * and escalation logs into a clean, human-readable obsidian timeline.
- */
+/** Parses a ticket's activity log and renders it as a timeline. */
 import React, { useState } from 'react';
 import {
   ShieldAlert,

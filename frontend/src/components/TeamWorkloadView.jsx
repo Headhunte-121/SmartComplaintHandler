@@ -1,8 +1,4 @@
-/**
- * SmartComplaintHandler - Maintenance Squad Workload Panel
- * Blueprint Reference: V1/M4/frontend/03_team_workload_panel.md
- * Role: Responsive grid displaying squad capacity meters with dynamic color thresholds and dual theme support.
- */
+/** Open workload per maintenance squad. */
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';

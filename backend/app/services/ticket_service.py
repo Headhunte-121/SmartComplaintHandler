@@ -1,8 +1,4 @@
-"""
-SmartComplaintHandler - Ticket Service Orchestrator
-Blueprint Reference: V1/M2/backend/04_ticket_service.md, V1/M3/backend/04_service_integration.md, & V1/M5/backend/04_service_integration.md
-Role: Coordinates complaint creation, dynamic taxonomy classification, priority calculation, squad dispatch, SLA management, and administrative overrides.
-"""
+"""Ticket workflows: creation, overrides, resolution, escalation and feedback."""
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Union
 from fastapi import HTTPException, status as http_status

@@ -1,14 +1,4 @@
-"""
-SmartComplaintHandler - AI-Powered Auto-Triage & Deep Taxonomy Classifier
-Domain: Integrates free-tier Generative AI (Google Gemini 2.0 / 1.5 Flash and Groq Llama 3)
-        with an enhanced local deterministic semantic fallback for 100% reliability.
-Features:
-- Free Google Gemini API integration (15 RPM / 1500 RPD free tier via Google AI Studio)
-- Free Groq Cloud API integration (30 RPM Llama 3.1 8B Instant via console.groq.com)
-- Client-provided or server-configured API keys (X-AI-API-Key header or GEMINI_API_KEY env)
-- Zero-downtime graceful fallback to local enhanced heuristic classifier
-- In-memory debounced query cache to eliminate redundant API calls
-"""
+"""LLM-based triage (Groq or Gemini) with a local rule-based fallback."""
 import json
 import logging
 import os

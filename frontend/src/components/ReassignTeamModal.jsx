@@ -1,7 +1,4 @@
-/**
- * SmartComplaintHandler - Reassign Squad Modal
- * Styled in High-Density Obsidian Glassmorphic Theme to match modern Operations Desk.
- */
+/** Dialog for reassigning a ticket to another squad. */
 import React, { useState, useEffect } from 'react';
 import { UsersRound, AlertTriangle, ArrowRight, X } from 'lucide-react';
 import { fetchSquadWorkloads, reassignSquad } from '../api/assignment';

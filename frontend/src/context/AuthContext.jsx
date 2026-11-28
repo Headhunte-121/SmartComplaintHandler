@@ -1,3 +1,5 @@
+/** Authentication state, token storage and session refresh. */
+
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import {
   fetchMe,

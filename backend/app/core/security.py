@@ -1,9 +1,4 @@
-"""
-SmartComplaintHandler - Security, Hashing, JWT Token Utilities
-Role: Industry-standard password hashing via bcrypt (with 72-byte UTF-8 safety & PBKDF2 fallback),
-      cryptographic access/refresh JWT session tokens with key-rotation support,
-      constant-time dummy password verification against timing attacks,
-"""
+"""Password hashing and JWT access and refresh tokens."""
 from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
@@ -21,11 +16,7 @@ except ImportError:
     _bcrypt_lib = None
     HAS_BCRYPT = False
 
-SECRET_KEY = getattr(
-    settings,
-    "SECRET_KEY",
-    "REDACTED_SECRET_KEY",
-)
+SECRET_KEY = settings.SECRET_KEY
 PREVIOUS_SECRET_KEY = getattr(settings, "PREVIOUS_SECRET_KEY", None)
 REFRESH_SECRET_KEY = getattr(
     settings,

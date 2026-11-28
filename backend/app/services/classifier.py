@@ -1,13 +1,8 @@
-"""
-SmartComplaintHandler - Taxonomy Classifier
-Blueprint Reference: V1/M3/backend/02_classifier_engine.md
-Role: 5-domain taxonomy classifier with title weighting and normalized confidence scoring.
-"""
+"""Keyword-based department classification."""
 import re
 from typing import Any, Dict, List, Set
 
-# Item 1: Department Taxonomy Registry
-# Item 1: Department Taxonomy Registry with Comprehensive Multi-Domain Vocabulary
+# Department Taxonomy Registry with Comprehensive Multi-Domain Vocabulary
 DEPARTMENTS_TAXONOMY: Dict[int, Dict[str, Any]] = {
     1: {
         "name": "Electrical",
@@ -68,7 +63,7 @@ DEPARTMENTS_TAXONOMY: Dict[int, Dict[str, Any]] = {
     }
 }
 
-# Item 2: Field Weighting Multipliers
+# Field Weighting Multipliers
 TITLE_WEIGHT: float = 2.0
 DESCRIPTION_WEIGHT: float = 1.0
 
@@ -142,9 +137,9 @@ def classify_ticket(title: str, description: str) -> Dict[str, Any]:
     }
 
 
-# Backwards compatibility and blueprint naming alias
+# Backwards compatible alias
 def classify_complaint(title: str, description: str) -> Dict[str, Any]:
     """
-    Alias for classify_ticket to support all blueprints and test suites.
+    Alias for classify_ticket.
     """
     return classify_ticket(title, description)

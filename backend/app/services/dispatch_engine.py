@@ -1,9 +1,4 @@
-"""
-SmartComplaintHandler - Workload Dispatch Engine
-Blueprint Reference: V1/M4/backend/01_dispatch_engine.md
-Role: Least-loaded queue balancing algorithm dispatching tickets to squads with lowest load,
-      incorporating authentic IIIT Naya Raipur hostel and academic zone affinity.
-"""
+"""Selects the maintenance squad for a ticket."""
 from typing import Dict, List, Optional
 from sqlalchemy import func
 from sqlalchemy.orm import Session

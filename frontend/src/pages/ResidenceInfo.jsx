@@ -1,7 +1,4 @@
-/**
- * SmartComplaintHandler - Clean & Direct Residence Onboarding Page
- * Streamlined: Select Hostel + Enter Room Number with zero auto-suggest clutter.
- */
+/** Hostel and room details for resident students. */
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';

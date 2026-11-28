@@ -1,11 +1,4 @@
-"""
-SmartComplaintHandler - User ORM Model
-Role: Manages campus accounts for Students, Facility Admins, Technicians, and Super Admins
-      stored in Supabase PostgreSQL (or local SQLite).
-Domain: Enforces official @iiitnr.edu.in institutional identity, tracks Google OAuth2/OIDC metadata,
-        persists student hostel & room assignments (Ramanujan, Bhabha, Bose, Raman, Shabhari Houses),
-        and persists brute-force lockout counters across Vercel Serverless instances.
-"""
+"""User accounts."""
 from datetime import datetime, timezone
 from typing import Optional
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String

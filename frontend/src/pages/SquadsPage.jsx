@@ -1,11 +1,4 @@
-/**
- * SmartComplaintHandler - Maintenance Squads & Workload Balancer
- * High-Density Obsidian Command Desk Standard:
- *  - Deep Space Obsidian canvas (#090d14)
- *  - Dynamic severity ranking (highest bottleneck & breach stress squads at top)
- *  - High-density capacity pills, SLA overdue badges, and live rebalance actions
- *  - Integrated ReassignTeamModal with closed-loop squad load updates
- */
+/** Squad workload and queue overview. */
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { fetchSquadWorkloads } from '../api/assignment';

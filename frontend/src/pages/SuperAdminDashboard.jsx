@@ -1,11 +1,7 @@
-/**
- * SmartComplaintHandler - Campus Facilities Directorate Operations Center
- * Role: Dedicated Executive Command Console for the Super Administrator / Directorate.
- * Powered by ModernOperationsDesk with role-isolated 'superadmin' configuration.
- */
+/** Super admin operations desk. */
 import React from 'react';
-import ModernOperationsDesk from '../components/ModernOperationsDesk';
+import OperationsDesk from '../components/OperationsDesk';
 
 export default function SuperAdminDashboard() {
-  return <ModernOperationsDesk mode="superadmin" />;
+  return <OperationsDesk mode="superadmin" />;
 }

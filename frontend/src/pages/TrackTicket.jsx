@@ -1,7 +1,4 @@
-/**
- * SmartComplaintHandler - Grievance Status Tracker
- * Glossy Obsidian Command Desk Standard with Smoked Black Glass
- */
+/** Ticket tracking by code. */
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';

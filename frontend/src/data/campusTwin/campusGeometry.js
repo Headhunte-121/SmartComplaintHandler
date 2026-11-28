@@ -1,11 +1,4 @@
-/**
- * frontend/src/data/campusTwin/campusGeometry.js
- *
- * Exact 1:1 GIS GeoJSON-Projected Polygon Geometry for the IIIT Naya Raipur Digital Twin.
- * Generated directly from IIIT_Naya_Raipur_GIS_Complete.geojson (63 survey-traced features:
- * 16 buildings, 13 multi-vertex wing polygons, 3 courtyards, 10 entrances, 10 roads, 11 footpaths).
- * Projected using true-scale equirectangular WGS84 coordinates onto a balanced 1080 x 800 SVG canvas.
- */
+/** Campus geometry used by the map. */
 
 export const CAMPUS_VIEWBOX = {
   x: 0,

@@ -1,24 +1,23 @@
 """
-SmartComplaintHandler - Demo Data Seeder
-Role: Idempotently prepares a database for a live demo: one known-password account per role
-      (super admin, admin, one technician per trade, three students) and, optionally, a handful of
-      sample tickets in different lifecycle states so every dashboard has something to show.
+Sample data seeder.
+
+Creates one account per role (super admin, admin, a technician per trade and three students) and,
+optionally, sample tickets in different lifecycle states.
 
 Usage (from the backend/ folder):
-    python seed_demo.py                       # accounts only
-    python seed_demo.py --sample-tickets      # accounts + sample tickets (only if there are no tickets yet)
-    python seed_demo.py --append-samples --keep-existing-passwords   # add demo data without touching existing accounts or tickets
-    python seed_demo.py --reset-tickets --sample-tickets   # wipe tickets first, then add the samples
+    python seed_demo.py --password "<password>"                    # accounts only
+    python seed_demo.py --sample-tickets --password "<password>"   # accounts and sample tickets (empty database)
+    python seed_demo.py --reset-tickets --sample-tickets           # delete all tickets first, then add samples
+    python seed_demo.py --append-samples --keep-existing-passwords # add samples, leave existing accounts untouched
 
-Safety: it refuses to run against a non-SQLite database (for example Supabase) unless you pass
---allow-remote, so a stray DATABASE_URL can never be modified by accident.
+No password is stored in the repository: pass --password, set DEMO_PASSWORD, or let the script generate
+one and print it. The script refuses to run against a non-SQLite database unless --allow-remote is given.
 
-Demo technicians are deliberately NOT linked to a single squad. A technician without a squad can act on
-every ticket of their own trade, so a ticket routed to any squad of that trade (including the emergency
-squads that CRITICAL tickets go to) is always workable during the demo.
+Sample technicians are not linked to a single squad, so each can work every ticket of their trade.
 """
 import argparse
 import os
+import secrets
 import sys
 from datetime import datetime, timedelta, timezone
 
@@ -32,7 +31,8 @@ from app.models.department import Department  # noqa: E402
 from app.models.ticket import Ticket  # noqa: E402
 from app.models.user import User  # noqa: E402
 
-DEMO_PASSWORD = "REDACTED_PASSWORD"
+# main() sets this from --password, the DEMO_PASSWORD environment variable, or a random value
+DEMO_PASSWORD = os.getenv("DEMO_PASSWORD", "")
 
 STAFF = [
     ("superadmin@iiitnr.edu.in", "Prof. (Dr.) Om Prakash Vyas (Director)", "SUPER_ADMIN", "Office of the Director"),
@@ -66,7 +66,7 @@ SAMPLE_TICKETS = [
      "Ramanujan House (Boys Hostel 3), Mess", "Sanitation", "LOW", "RESOLVED_RATED"),
     (1, "Door lock jammed", "The door lock of my room is jammed and the key does not turn.",
      "Bhabha House (Girls Hostel 2), Room 221", "Carpentry", "MEDIUM", "ESCALATED", 5),
-    # Filed 3 hours ago with a 2-hour CRITICAL SLA: shows the red "breached" states and the At risk tab
+    # Filed 3 hours ago with a 2-hour CRITICAL SLA, so one ticket is already breached
     (2, "Water pipe burst in chemistry lab", "A pipe burst in Lab 2 and water is flooding the floor near the electrical panel.",
      "Science Block, Lab 2", "Plumbing", "CRITICAL", "SUBMITTED", 3),
 ]
@@ -101,6 +101,8 @@ def _upsert_user(db, email, name, role, dept_name, dept_id, *, hostel=None, room
 
 
 def seed_accounts(db, keep_existing=False):
+    if not DEMO_PASSWORD:
+        raise ValueError("Set DEMO_PASSWORD before seeding accounts.")
     depts = {d.name: d.id for d in db.query(Department).all()}
     for email, name, role, dept in STAFF:
         _upsert_user(db, email, name, role, dept, depts.get(dept), keep_existing=keep_existing)
@@ -110,7 +112,7 @@ def seed_accounts(db, keep_existing=False):
     return depts
 
 
-def seed_sample_tickets(db, depts):
+def seed_sample_tickets(db, depts, sla_buffer_hours=0):
     from app.schemas.ticket import TicketCreate
     from app.services.ticket_service import (
         create_ticket,
@@ -142,6 +144,12 @@ def seed_sample_tickets(db, depts):
         if state == "RESOLVED_RATED":
             resolve_ticket(db, ticket.id, "Bins cleared and the area disinfected.", None, technician="Rajesh Baghel (Sanitation Supervisor)")
             submit_ticket_feedback(db, ticket.id, 5, "Quick and clean, thank you!", student_name=name)
+        # Optionally push deadlines out so seeded tickets stay within SLA for longer.
+        # The deliberately overdue CRITICAL ticket keeps its real (breached) deadline.
+        intentionally_breached = priority == "CRITICAL" and hours_ago >= 3
+        if sla_buffer_hours and not intentionally_breached and ticket.sla_deadline is not None:
+            ticket.sla_deadline = ticket.sla_deadline + timedelta(hours=sla_buffer_hours)
+            db.commit()
         print(f"  [+] {ticket.tracking_code}  {state:<14} {trade:<10} {title}")
 
 
@@ -161,19 +169,28 @@ def _sync_postgres_sequences(db):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Prepare a database for the SmartComplaintHandler demo.")
+    parser = argparse.ArgumentParser(description="Create sample accounts and tickets.")
     parser.add_argument("--sample-tickets", action="store_true", help="add sample tickets in different states")
     parser.add_argument("--reset-tickets", action="store_true", help="delete ALL tickets first")
     parser.add_argument("--append-samples", action="store_true",
                         help="add the sample tickets even if tickets already exist (existing tickets are kept)")
     parser.add_argument("--keep-existing-passwords", action="store_true",
                         help="do not modify accounts that already exist (their passwords stay as they are)")
+    parser.add_argument("--sla-buffer-hours", type=int, default=0,
+                        help="extend the sample tickets' SLA deadlines by N hours")
+    parser.add_argument("--password", help="password for the accounts this script creates (default: random)")
     parser.add_argument("--allow-remote", action="store_true", help="allow running against a non-SQLite database")
     args = parser.parse_args()
 
     db_url = settings.DATABASE_URL
     if "sqlite" not in db_url and not args.allow_remote:
         print("Refusing to run: DATABASE_URL is not SQLite. Pass --allow-remote if you really mean it.")
+        sys.exit(2)
+
+    global DEMO_PASSWORD
+    DEMO_PASSWORD = args.password or DEMO_PASSWORD or secrets.token_urlsafe(9)
+    if len(DEMO_PASSWORD) < 6:
+        print("The password must be at least 6 characters.")
         sys.exit(2)
 
     ensure_schema()
@@ -193,16 +210,16 @@ def main():
         if args.sample_tickets or args.append_samples:
             if args.append_samples or db.query(Ticket).count() == 0:
                 print("Adding sample tickets:")
-                seed_sample_tickets(db, depts)
+                seed_sample_tickets(db, depts, sla_buffer_hours=args.sla_buffer_hours)
             else:
                 print("Tickets already exist; skipping samples (use --reset-tickets to start clean).")
     finally:
         db.close()
 
     if args.keep_existing_passwords:
-        print("\nDemo accounts (new ones use password %s; accounts that already existed keep their own password)" % DEMO_PASSWORD)
+        print("\nAccounts (new ones use password %s; accounts that already existed keep their own password)" % DEMO_PASSWORD)
     else:
-        print("\nDemo accounts (password for all: %s)" % DEMO_PASSWORD)
+        print("\nAccounts (password for all: %s)" % DEMO_PASSWORD)
     for email, name, role, _ in STAFF:
         print(f"  {role:<12} {email:<30} {name}")
     for email, name, *_ in STUDENTS:

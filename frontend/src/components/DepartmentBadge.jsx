@@ -1,7 +1,4 @@
-/**
- * SmartComplaintHandler - Unified Department Badge Component
- * Distinct color-coding and icons for the 6 campus maintenance trades.
- */
+/** Badge showing a maintenance department. */
 import React from 'react';
 
 const DEPT_CONFIG = {

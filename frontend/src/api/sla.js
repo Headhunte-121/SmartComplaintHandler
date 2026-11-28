@@ -1,8 +1,4 @@
-/**
- * SmartComplaintHandler - SLA API Transport
- * Blueprint Reference: V1/M5/frontend/01_sla_api_client.md
- * Role: HTTP functions for status updates, ticket resolution, and breach monitoring.
- */
+/** Ticket status, resolution, escalation and SLA breach requests. */
 import apiClient from './client';
 
 /**

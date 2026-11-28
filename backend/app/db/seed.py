@@ -1,9 +1,4 @@
-"""
-SmartComplaintHandler - Database Bootstrap & Starter Data Seeder
-Blueprint Reference: V1/M1/backend/08_seed_data.md
-Role: Idempotently seeds authentic IIIT Naya Raipur campus departments, maintenance squads,
-      official administrative staff, and production User schema columns upon boot or manual CLI invocation.
-"""
+"""Schema setup and baseline data: departments, squads, staff records and campus map."""
 from datetime import datetime, timedelta, timezone
 import json
 import logging
@@ -287,7 +282,7 @@ def seed_database(db: Session) -> None:
 def seed_campus_infrastructure(db: Session) -> None:
     """
     Populates campus_buildings and campus_roads tables in database with authentic
-    ground-truth GIS entities from frontend/public/iiitnr_gis_studio.html.
+    GIS entities from canonical_gis_data.json.
     """
     json_path = os.path.join(os.path.dirname(__file__), "canonical_gis_data.json")
     if not os.path.exists(json_path):

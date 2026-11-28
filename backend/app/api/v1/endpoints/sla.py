@@ -1,9 +1,4 @@
-"""
-SmartComplaintHandler - SLA & Lifecycle Endpoints
-Blueprint Reference: V1/M5/backend/05_sla_endpoints.md
-Role: RBAC-protected REST routes for status updates (/status), ticket resolution (/resolve),
-      escalation (/escalate), and active breach queries.
-"""
+"""Ticket status, resolution, escalation and SLA breach routes."""
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session

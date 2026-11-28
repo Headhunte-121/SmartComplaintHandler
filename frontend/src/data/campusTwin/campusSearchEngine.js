@@ -1,13 +1,4 @@
-/**
- * frontend/src/data/campusTwin/campusSearchEngine.js
- *
- * Smart Omni-Search & Auto-Detection Engine for the IIIT Naya Raipur Digital Twin.
- * Allows users to type any building name, room code (e.g., "303", "131C", "210", "314", "A-204"),
- * lab name (e.g., "VLSI", "AIDL", "ISBN", "Networks", "IDEA Lab", "3D Printing", "Robotics"),
- * faculty/staff in-charge (e.g., "Abir", "Parvinder", "Rakesh", "Debanjan", "Manoj", "Anurag"),
- * or campus amenity ("Canteen", "Auditorium", "Mess", "FG", "Old Amphi", "Amphi 2", "ATM")
- * and automatically resolves the exact Building, Floor, Wing, Room, and SVG (cx, cy) pin coordinates.
- */
+/** Search over campus buildings and rooms. */
 
 // Exact sub-location pin coordinates inside the Academic Building & Campus so auto-detection
 // points to the exact lab or room location rather than just a generic building center!

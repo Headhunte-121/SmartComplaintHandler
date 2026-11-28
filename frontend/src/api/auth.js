@@ -1,10 +1,4 @@
-/**
- * SmartComplaintHandler - Authentication & Administration API Client
- * Domain: Handles @iiitnr.edu.in institutional login with Remember Me,
- *         production Google Workspace OAuth2/OIDC SSO (@iiitnr.edu.in Internal org),
- *         student hostel & room profile persistence, stateless OTP challenge tokens,
- *         JWT refresh rotation, and Supabase profile sync.
- */
+/** Authentication, profile and staff administration requests. */
 import axios from 'axios';
 import apiClient from './client';
 

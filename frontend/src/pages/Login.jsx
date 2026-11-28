@@ -1,12 +1,4 @@
-/**
- * SmartComplaintHandler - Institutional Login Portal (IIIT Naya Raipur)
- * Glossy Obsidian Glass Design:
- *  - Official circular IIIT-NR logo emblem with subtle live status indicator
- *  - Smoked black glass container with specular top highlight and deep shadow
- *  - High-contrast glossy white primary action button
- *  - Auto-detected student/staff roll & department profile preview
- *  - Google Workspace SSO + Institutional credentials dual authentication
- */
+/** Sign-in page. */
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';

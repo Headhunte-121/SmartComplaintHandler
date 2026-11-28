@@ -1,8 +1,4 @@
-"""
-SmartComplaintHandler - Priority & Triage Data Transfer Schemas
-Blueprint Reference: V1/M3/backend/03_priority_schemas.md
-Role: Pydantic DTOs for priority enums, stateless triage preview, and supervisor override requests.
-"""
+"""Request and response models for triage and priority override."""
 from enum import Enum
 from typing import List, Optional
 from pydantic import BaseModel, Field

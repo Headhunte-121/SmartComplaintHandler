@@ -1,9 +1,4 @@
-/**
- * SmartComplaintHandler - Master Application Router
- * Blueprint Reference: V1/M1/frontend/04_app_router.md
- * Role: Declarative client-side routing hierarchy enforcing strict role-based access control (RBAC).
- * Enforces role-specific default home redirects, strict technician isolation, and clean path nomenclature.
- */
+/** Routes and role-based access guards. */
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
 import Layout from '../components/Layout';

@@ -1,9 +1,4 @@
-/**
- * SmartComplaintHandler - Technician Scope Helpers
- * Role: Single source of truth for which tickets a field technician works on, mirroring the backend
- *       rule (ensure_ticket_scope): a technician with a squad sees that squad's tickets, otherwise
- *       every ticket of their own department.
- */
+/** Which tickets a technician works on, and urgency ordering. */
 
 export function getTechnicianTeamId(user) {
   const raw = user?.team_id ?? user?.teamId;

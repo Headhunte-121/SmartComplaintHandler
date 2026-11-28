@@ -1,8 +1,4 @@
-/**
- * SmartComplaintHandler - Root Application Entry Component
- * Blueprint Reference: docs/V1/M1/frontend/04_app_router.md
- * Role: Encapsulates application state with AuthProvider and mounts the client-side router.
- */
+/** Root component: theme and authentication providers around the router. */
 import React, { useEffect } from 'react';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';

@@ -1,12 +1,4 @@
-/**
- * SmartComplaintHandler - Field Technician Workstation
- * High-Density Obsidian Command Desk Standard:
- *  - Deep Space Obsidian canvas (#090d14)
- *  - Boots-on-the-ground repair console with squad telemetry badge
- *  - Real-time SLA Countdown Timers with parts-hold and complete-log gates
- *  - Supervisory escalation drawer with structured institutional presets
- *  - High-density work order action cards
- */
+/** Technician work queue. */
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';

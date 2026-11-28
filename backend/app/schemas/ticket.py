@@ -1,8 +1,4 @@
-"""
-SmartComplaintHandler - Ticket Validation Schemas
-Blueprint Reference: V1/M2/backend/03_ticket_schemas.md & V1/M3/backend/04_service_integration.md
-Role: Pydantic DTOs for complaint intake (TicketCreate) and response serialization (TicketResponse).
-"""
+"""Request and response models for complaint tickets."""
 from datetime import datetime, timezone
 from typing import Optional
 from pydantic import BaseModel, Field

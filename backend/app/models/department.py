@@ -1,8 +1,4 @@
-"""
-SmartComplaintHandler - Department ORM Model
-Blueprint Reference: V1/M1/backend/04_department_model.md
-Role: Operational campus domains (Hostel Maintenance, Electrical, Plumbing, IT Infrastructure).
-"""
+"""Maintenance departments."""
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.base import Base

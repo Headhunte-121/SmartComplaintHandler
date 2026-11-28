@@ -1,7 +1,4 @@
-/**
- * SmartComplaintHandler - Student Portal & Request History Workstation
- * Glossy Obsidian Command Desk Standard with Smoked Black Glass
- */
+/** A student's complaints and feedback. */
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';

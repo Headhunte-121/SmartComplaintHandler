@@ -1,7 +1,4 @@
-/**
- * SmartComplaintHandler - Ticket Submission Success Modal
- * Glossy Smoked Glass Design
- */
+/** Confirmation shown after a complaint is filed. */
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, Copy, Check, ArrowRight } from 'lucide-react';

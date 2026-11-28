@@ -1,8 +1,4 @@
-"""
-SmartComplaintHandler - SLA Deadline Engine
-Blueprint Reference: V1/M5/backend/01_sla_engine.md
-Role: Calculates resolution deadlines from priority commitments (4h, 12h, 24h, 72h).
-"""
+"""SLA deadlines and breach status."""
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
 

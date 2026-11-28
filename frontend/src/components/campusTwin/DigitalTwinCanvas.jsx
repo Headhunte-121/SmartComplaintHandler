@@ -1,9 +1,4 @@
-/**
- * frontend/src/components/campusTwin/DigitalTwinCanvas.jsx
- * Highly Interactive, Fluid GIS Digital Twin Renderer for IIIT Naya Raipur.
- * Supports smooth drag-to-pan, cursor-centered wheel zoom, double-click focus,
- * entrance inspection, and active plinth glow effects.
- */
+/** SVG renderer for the campus map. */
 import React, { useState, useEffect } from 'react';
 import {
   IIITNR_CAMPUS_PERIMETER_POINTS,

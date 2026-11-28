@@ -1,7 +1,4 @@
-/**
- * SmartComplaintHandler - Administrative Priority Override Modal
- * Styled in High-Density Obsidian Glassmorphic Theme to match modern Operations Desk.
- */
+/** Dialog for overriding a ticket's priority. */
 import React, { useState, useEffect } from 'react';
 import { ShieldAlert, AlertTriangle, Clock, Check, X } from 'lucide-react';
 import { overrideTicketPriority } from '../api/triage';

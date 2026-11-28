@@ -1,13 +1,4 @@
-"""
-SmartComplaintHandler - User Authentication & Administration Service
-Role: Production-grade authentication for IIIT Naya Raipur (@iiitnr.edu.in) on Vercel & Supabase:
-      - Authoritative server-side Google OAuth2 (UserInfo/TokenInfo) & OIDC ID Token verification
-      - Blocks unverified Google token fallbacks and DB-outage account-deactivation bypasses in production
-      - Persistent & in-memory brute-force account lockout, and constant-time anti-enumeration
-      - Student hostel & room number profile persistence (Ramanujan, Bhabha, Bose, Raman, Shabhari Houses)
-      - Cold-start-cached schema initialization (eliminates per-request DDL table locks on Supabase)
-      - Password hashing via bcrypt (72-byte safe), access + refresh JWT issuance, and RBAC helpers
-"""
+"""Sign-in, registration, Google sign-in, lockout and staff administration."""
 import base64
 from datetime import datetime, timedelta, timezone
 import json
@@ -15,7 +6,6 @@ import logging
 import os
 import re
 import secrets
-import sys
 from typing import Any, Dict, List, Optional, Set, Tuple
 import urllib.error
 import urllib.parse
@@ -188,10 +178,9 @@ def _ensure_users_table_ready(db: Session) -> None:
             return
 
         is_sqlite = "sqlite" in engine_key
-        is_pytest = "pytest" in sys.modules
         run_migration = os.getenv("RUN_SCHEMA_MIGRATION", "false").lower() in ("true", "1", "yes")
 
-        if not is_sqlite and not is_pytest and not run_migration:
+        if not is_sqlite and not run_migration:
             _VERIFIED_ENGINES.add(engine_key)
             return
 
@@ -235,43 +224,6 @@ def _ensure_users_table_ready(db: Session) -> None:
                     if col_name not in existing_user:
                         conn.execute(text(f"ALTER TABLE users ADD COLUMN {col_name} {col_type};"))
 
-        if is_sqlite or is_pytest:
-            nikhil = db.query(User).filter(User.email == "student26100@iiitnr.edu.in").first()
-            if not nikhil:
-                db.add(User(
-                    name="Nikhil Gavel",
-                    email="student26100@iiitnr.edu.in",
-                    hashed_password=hash_password("securepassword123"),
-                    role="STUDENT",
-                    department_name="Computer Science & Engineering",
-                    hostel_name="Ramanujan House (Boys Hostel 3)",
-                    room_number="Room 204",
-                    auth_provider="password",
-                    email_verified=True,
-                    is_active=True,
-                ))
-            elif is_pytest:
-                nikhil.hashed_password = hash_password("securepassword123")
-                nikhil.is_active = True
-                nikhil.locked_until = None
-                nikhil.failed_login_attempts = 0
-            admin = db.query(User).filter(User.email == "admin@iiitnr.edu.in").first()
-            if not admin:
-                db.add(User(
-                    name="Rakesh Kumar Mishra (Estate Officer)",
-                    email="admin@iiitnr.edu.in",
-                    hashed_password=hash_password("adminpassword123"),
-                    role="ADMIN",
-                    department_name="General Administration",
-                    auth_provider="password",
-                    email_verified=True,
-                    is_active=True,
-                ))
-            try:
-                db.commit()
-            except Exception:
-                db.rollback()
-
         _VERIFIED_ENGINES.add(engine_key)
     except Exception as e:
         try:
@@ -288,7 +240,7 @@ def resolve_user_metadata(email: str) -> Dict[str, str]:
         return dict(IIITNR_KNOWN_STAFF[clean_email])
 
     prefix = clean_email.split("@")[0].lower() if "@" in clean_email else clean_email
-    # Enterprise Security: Administrative roles (SUPER_ADMIN, ADMIN, TECHNICIAN) are strictly restricted
+    # Administrative roles (SUPER_ADMIN, ADMIN, TECHNICIAN) are strictly restricted
     # to pre-authorized institutional accounts in IIITNR_KNOWN_STAFF or provisioned by SuperAdmin via add_admin_user.
     # Self-registered accounts can NEVER elevate their role to ADMIN/SUPER_ADMIN via crafted email prefixes.
 

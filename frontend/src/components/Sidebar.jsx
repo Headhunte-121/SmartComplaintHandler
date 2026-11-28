@@ -1,12 +1,4 @@
-/**
- * SmartComplaintHandler - Universal Enterprise Command Sidebar
- * Role: Role-Tailored High-Density Obsidian Glassmorphic Navigation Shell.
- * Strict RBAC & Purpose-Driven Navigation:
- *  - SuperAdmin: Directorate, Staff & RBAC, Operations Desk, Dispatch Squads, Campus Map, Ticket Audit
- *  - Admin: Operations Desk, Dispatch Squads, Campus Map, Ticket Audit, Log Work Order, Resident View
- *  - Technician: Workstation, Task Queue, Lookup Ticket, Campus Map (NO unauthorized submit/squads)
- *  - Student: My Grievances, File Grievance, Track Status, Campus Map (NO unauthorized squad telemetry)
- */
+/** Role-aware navigation sidebar. */
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -21,7 +13,7 @@ import { fetchActiveBreaches } from '../api/sla';
 import SetPasswordModal from './SetPasswordModal';
 
 
-export default function ModernSidebar({ mobileOpen, setMobileOpen }) {
+export default function Sidebar({ mobileOpen, setMobileOpen }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { currentUser, isSuperAdmin, isAdmin, isStudent, isTechnician, logout } = useAuth();

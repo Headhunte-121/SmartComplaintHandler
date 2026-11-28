@@ -1,8 +1,4 @@
-/**
- * SmartComplaintHandler - Complaints API Transport
- * Blueprint Reference: V1/M2/frontend/01_complaints_api_client.md
- * Role: HTTP transport functions for submitting complaints, listing tickets, and tracking by code.
- */
+/** Complaint submission, listing, tracking and feedback requests. */
 import apiClient from './client';
 
 /**
@@ -84,41 +80,3 @@ export async function submitFeedback(ticketIdentifier, rating, comments = null, 
   const response = await apiClient.post(`/tickets/${encodeURIComponent(ticketIdentifier)}/feedback`, payload);
   return response.data;
 }
-
-/**
- * Fetch high-level analytics summary metrics for landing page telemetry.
- *
- * @returns {Promise<Object>} Aggregate statistics including total_tickets and sla_compliance_rate.
- */
-export async function fetchAnalyticsSummary() {
-  try {
-    const response = await apiClient.get('/tickets/', { params: { limit: 200 } });
-    const tickets = Array.isArray(response.data) ? response.data : [];
-    const total = tickets.length;
-    const resolved = tickets.filter((t) => t.status === 'RESOLVED' || t.status === 'CLOSED').length;
-    const compliant = tickets.filter((t) => !t.is_sla_breached).length;
-    const complianceRate = total > 0 ? (compliant / total) * 100 : 100;
-    return {
-      total_tickets: total,
-      resolved_tickets: resolved,
-      sla_compliance_rate: complianceRate,
-    };
-  } catch {
-    return {
-      total_tickets: 0,
-      resolved_tickets: 0,
-      sla_compliance_rate: 100,
-    };
-  }
-}
-
-/**
- * Directly update ticket attributes (status, priority, location, department, notes).
- * Used by Supervisory Admin and SuperAdmin consoles.
- */
-export async function updateTicketDirect(ticketId, payload) {
-  const response = await apiClient.patch(`/tickets/${ticketId}`, payload);
-  return response.data;
-}
-
-

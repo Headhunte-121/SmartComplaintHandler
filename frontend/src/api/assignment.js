@@ -1,8 +1,4 @@
-/**
- * SmartComplaintHandler - Assignment & Workload API Transport
- * Blueprint Reference: V1/M4/frontend/01_assignment_api_client.md
- * Role: HTTP functions for retrieving squad workloads and executing administrative squad reassignment.
- */
+/** Squad workload and reassignment requests. */
 import apiClient from './client';
 
 /**

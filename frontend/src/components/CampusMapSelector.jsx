@@ -1,14 +1,4 @@
-/**
- * frontend/src/components/CampusMapSelector.jsx
- *
- * Immersive, Intuitive Interactive Campus Digital Twin Explorer.
- * Replaces static selection boxes with a living, fluid map navigation system:
- * - Fluid drag-to-pan & cursor-centered scroll-wheel zoom
- * - Double-click fly-to focus & smooth cinematic transitions
- * - Smart omni-search with auto-flyto & radar locator beam
- * - Floating glassmorphic Building Place Card with floor & room explorer
- * - Quick Explore zone filters & layer toggles (Labels, Entrances, Themes)
- */
+/** Interactive campus map used to pick a complaint location. */
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import {
